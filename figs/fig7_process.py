@@ -5,15 +5,17 @@ The counts are passed in by scripts/make_figures.py so that the figure and the t
 import sys
 from figkit import *
 
-N_DRAFT, N_LATE = (sys.argv[1:3] + ["8", "3"][len(sys.argv[1:3]):])
+N_DRAFT, N_LATE, N_AUDIT = (sys.argv[1:4] + ["8", "3", "7"][len(sys.argv[1:4]):])
+WORDS = {"6": "six", "7": "seven", "8": "eight"}
+AUDIT_W = WORDS.get(N_AUDIT, N_AUDIT)
 
-W, H = 486, 94
+W, H = 486, 103.5
 f = Fig(W, H)
 
-X0 = 50.0               # first card
-CW_, STEP = 75.0, 39.93
-Y_A, Y_B, CH = 5, 51, 31
-LEAD = 7.5
+X0 = 43.0               # first card
+CW_, STEP = 64.3, 34.34
+Y_A, Y_B, CH = 5, 55, 37
+LEAD = 7.2
 SIZE = 6.0
 INNER = CW_ - 7.5 - 3.0  # room for a line of text inside a card
 
@@ -47,16 +49,18 @@ def step(n, lane, lines, accent=None, dashed=False):
 
 
 steps = [
-    ("B", ["Reads the brief,", "recommends Scenario 7,", "post-quantum messaging"], None, False),
-    ("A", ["Asks why, then sets", "the objective: unique,", "deep, visual, full marks"], HUMAN, False),
-    ("B", ["Re-ranks: Scenario 6.", "Asks: consult at each", "fork, or review a draft?"], None, False),
-    ("A", ["Does not answer.", "Default taken: draft", "first, review after"], None, True),
-    ("B", ["Researches, designs,", "drafts and typesets;", f"logs {N_DRAFT} corrections"], None, False),
-    ("A", ["Rejects the figures;", "sets four requirements", "for the redraw"], HUMAN, False),
-    ("B", ["Redraws all seven", "with an automatic", "overlap check; typesets"], None, False),
-    ("A", ["Asks whether the two", "stated limits can be", "overcome"], HUMAN, False),
-    ("B", ["Builds a verifier and", "the prover from source:", f"18 models, {N_LATE} corrections"], None, False),
-    ("A", ["Submits the report", "and answers for it"], None, False),
+    ("B", ["Reads the brief,", "recommends", "Scenario 7, post-", "quantum messaging"], None, False),
+    ("A", ["Asks why, then", "sets the objective:", "unique, deep,", "visual, full marks"], HUMAN, False),
+    ("B", ["Re-ranks:", "Scenario 6. Asks:", "consult at each fork", "or review a draft?"], None, False),
+    ("A", ["Does not answer.", "Default taken:", "draft first,", "review after"], None, True),
+    ("B", ["Researches,", "designs, drafts,", "typesets; logs", f"{N_DRAFT} corrections"], None, False),
+    ("A", ["Rejects the", "figures; sets four", "requirements for", "the redraw"], HUMAN, False),
+    ("B", ["Redraws all seven", "with an automatic", "overlap check;", "typesets"], None, False),
+    ("A", ["Asks whether the", "two stated limits", "can be overcome"], HUMAN, False),
+    ("B", ["Builds a verifier", "and the prover:", "18 models,", f"{N_LATE} corrections"], None, False),
+    ("A", ["Has a second AI", "agent audit the", "finished report"], HUMAN, False),
+    ("B", [f"Tests the {AUDIT_W}", "audit points in", "the text; corrects", f"all {AUDIT_W}"], None, False),
+    ("A", ["Submits the", "report and", "answers for it"], None, False),
 ]
 xs = []
 for n, (lane, lines, accent, dashed) in enumerate(steps, start=1):
@@ -75,10 +79,10 @@ for n in range(1, len(steps)):
 
 # lane labels
 f.icon("user", 3, Y_A + 2.5, s=12, color=NAVY_M, sw=1.2)
-f.caps(3, Y_A + 24.0, "Author", fill=NAVY_D, size=6.2)
+f.caps(3, Y_A + 24.0, "Author", fill=NAVY_D, size=5.8)
 f.icon("spark", 3, Y_B + 2.5, s=12, color=TAUPE, sw=1.2)
-f.caps(3, Y_B + 22.6, "AI", fill=TAUPE_D, size=6.2)
-f.caps(3, Y_B + 30.0, "assistant", fill=TAUPE_D, size=6.2)
+f.caps(3, Y_B + 22.6, "AI", fill=TAUPE_D, size=5.8)
+f.caps(3, Y_B + 29.6, "assistant", fill=TAUPE_D, size=5.8)
 
 # legend, in the two free corners of the lower lane's row
 ly = H - 3.2

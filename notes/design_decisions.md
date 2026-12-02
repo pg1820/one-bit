@@ -39,7 +39,11 @@ Each entry names what was rejected, so that any of them can be overruled.
 | Each binding assumed necessary on its own | The origin is bound twice (wallet check and transcript hash); either alone suffices |
 | Extensions estimated at about 0.1 s on a phone, 1.3 s in total | Two-attribute circuit measured 21 percent slower than one-attribute; estimate raised to about 1.5 s |
 
-## Corrections to the finished report (2 December 2026)
+## Corrections after the independent audit (2 and 3 December 2026)
+
+The finished report and the project files were audited by a second AI agent that took no part in the drafting.
+It raised seven points. Each was tested against the text, all seven held, and all seven are corrected. They are
+rows 12 to 18 of Table 7 in the report.
 
 | Before | After | In the report |
 |---|---|---|
@@ -49,3 +53,4 @@ Each entry names what was rejected, so that any of them can be overruled.
 | P7 checked the nullifier, then recorded it | One atomic step on the single store shared by all the verifier's servers retires the nonce and inserts the unseen nullifier | Sections 4.4 (P7), 6.1, Table 3 |
 | A verifier could name any logged issuer set | One issuer set per trust framework; a registration names the set its verifier may request and the wallet refuses any other | Sections 4.2, 4.4 (P3) |
 | Tabulating birth-date hashes was listed as meet-in-the-middle | The row names both attacks: meet-in-the-middle on stacked ciphers, and the dictionary attack on a short secret | Table 3 |
+| "The proximity check stops a remote helper" | It stops a helper who is only sent the QR code; a relayed radio link is listed as residual risk. Figure 3 already showed the forwarded-QR case and is unchanged | Section 3, Table 3 |

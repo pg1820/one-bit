@@ -50,7 +50,7 @@ Holder seed; hidden keys & Presentations are linked\\
 \end{minipage}
 \end{table}
 
-\runin{Cost, measured where possible.} The deployed statement is published at 1.17~s to prove on a Pixel~6~Pro, 0.52~s to verify on one x86 core~\cite{frigo} and a proof of about 0.36~MB~\cite{lfv2}. Compiled in this project's workspace (a 2.1~GHz Xeon, one thread, median of 15 runs; logs in the project files), the same code at commit \code{1424f50}~\cite{lfv2} proves in 0.76~s and verifies in 0.40~s with a 0.36~MB proof. The published two-attribute circuit, which opens two items as \sys{} does, proves in 0.92~s, and one more SHA-256 block costs 10~ms. The issuer-hiding proof of concept~\cite{hiddenissuer} runs here too: 50 issuer keys add 328 wires to 223{,}876 and change neither the proof size nor, within noise, the proving time. The extended circuit was not built, so its cost is an estimate from these parts: the two-attribute circuit plus three hash blocks, 1.25 times the deployed statement, or about 1.5~s on that phone. The second-generation prover reports 42\% less~\cite{lfv2}. A verifier core handles two to seven checks per second; a million checks a day need 32~MB of nullifier storage.
+\runin{Cost, measured where possible.} The deployed statement is published at 1.17~s to prove on a Pixel~6~Pro, 0.52~s to verify on one x86 core~\cite{frigo} and a proof of about 0.36~MB~\cite{lfv2}. Compiled in this project's workspace (a 2.1~GHz Xeon, one thread, median of 15 runs; logs in the project files), the same code at commit \code{1424f50}~\cite{lfv2} proves in 0.76~s and verifies in 0.40~s with a 0.36~MB proof. The published two-attribute circuit, which opens two items as \sys{} does, proves in 0.92~s, and one more SHA-256 block costs 10~ms. The issuer-hiding proof of concept~\cite{hiddenissuer} runs here too: 50 issuer keys add 328 wires to 223{,}876 and change neither the proof size nor, within noise, the proving time. The extended circuit was not built; its cost is estimated from these parts. The two-attribute circuit plus three hash blocks is 1.25 times the deployed statement, about 1.5~s on that phone. The second-generation prover takes 42\% less~\cite{lfv2}. A verifier core does two to seven checks a second; a million a day fill 32~MB.
 
 \subsection{Comparison with the deployed baselines}
 Table~\ref{tab:compare} sets \sys{} against the two presentation modes of the EU blueprint as specified in 2026~\cite{euav,ts13}.
@@ -76,10 +76,10 @@ Governance of the circuit & Not applicable & Not defined & Hash in a public log\
 \end{tabularx}
 \end{table}
 
-\subsection{Residual risks and limits}
+\subsection{Residual risks and limits\label{sec:residual}}
 \begin{itemize}
-\item \textbf{The adult in the room.} A willing adult next to a minor defeats every age check, and a holder who roots their own phone can automate it. \sys{} limits only how far either scales.
-\item \textbf{The birthday leak.} A threshold predicate is revealing at the boundary: a logged-in user who fails one day and passes the next has disclosed a birthday. No proof system removes that.
+\item \textbf{The adult in the room.} A willing adult beside a minor defeats any age check; \sys{} only limits the scale.
+\item \textbf{The birthday leak.} A known user who fails today and passes tomorrow reveals a birthday; no proof helps.
 \item \textbf{Issuer cooperation.} A credential without the extra item needs a suite without C6, which gives up R6.
 \item \textbf{A young proof system.} It rests on the random-oracle model and has been public for under two years; two circuit flaws were found in 2025~\cite{lfreviews}, and Fiat--Shamir attacks are an active research front~\cite{krs}.
 \item \textbf{Quantum forgery.} Until issuers sign with ML-DSA, a quantum attacker could forge credentials. Past proofs stay private, because their privacy does not rest on ECDSA.

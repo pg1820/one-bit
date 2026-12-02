@@ -24,7 +24,7 @@ looks them up by name.
     scripts/build.sh                     # three XeLaTeX passes, writes report/main.pdf
     python3 scripts/sort_refs.py         # optional: re-orders the references by first citation
 
-The two correction counts shown in Figure 7 are set at the top of `make_figures.py`; they are the rows
-of the last table of the report.
+The three correction counts shown in Figure 7 (while drafting, after the checks, after the independent
+audit) are set at the top of `make_figures.py`; they are the rows of the last table of the report.
 
 The machine check needs ProVerif 2.05 (`python3 proverif/gen.py /path/to/proverif`, about 75 seconds).
