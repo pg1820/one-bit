@@ -1,0 +1,10 @@
+birth dates checked      : 73,414  (1900-01-01 to 2100-12-31)
+verification dates checked: 36,890  (2000-01-01 to 2100-12-31)
+thresholds               : (13, 16, 18, 21, 25, 65)
+(DOB, d, a) triples      : 16,249,454,760
+dates on 28/29 February  : 126
+mismatches               : 0
+
+real	0m47.438s
+user	0m47.077s
+sys	0m0.025s

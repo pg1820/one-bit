@@ -1,0 +1,178 @@
+Biprocess 0 (that is, the initial process):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (skI1,skI2));
+{6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+{7}new skA: skey;
+{8}out(c, skA);
+{9}out(c, sign(cert(rpA,oA,pk(skA)),skR));
+{10}new skB: skey;
+{11}out(c, skB);
+{12}out(c, sign(cert(rpB,oB,pk(skB)),skR));
+{13}new x1: bitstring;
+{14}new s1: seed;
+{15}new skD1: skey;
+{16}new sd1: salt;
+{17}new sc1: salt;
+{18}let idob1: bitstring = item_dob(okdate(x1,T21),sd1) in
+{19}let ic1: bitstring = item_c(Hcom(s1),sc1) in
+{20}let MSO1: bitstring = mso(H(idob1),H(ic1),pk(skD1),today) in
+{21}let sigI1: bitstring = sign(MSO1,skI1) in
+{22}new x2: bitstring;
+{23}new s2: seed;
+{24}new skD2: skey;
+{25}new sd2: salt;
+{26}new sc2: salt;
+{27}let idob2: bitstring = item_dob(okdate(x2,T21),sd2) in
+{28}let ic2: bitstring = item_c(Hcom(s2),sc2) in
+{29}let MSO2: bitstring = mso(H(idob2),H(ic2),pk(skD2),today) in
+{30}let sigI2: bitstring = sign(MSO2,skI2) in
+{31}out(c, (MSO1,sigI1,idob1,ic1,MSO2,sigI2,idob2,ic2));
+(
+    {32}in(c, (o: origin,rho: bitstring,sigrho: bitstring));
+    {33}let pkR: pkey = pk(skR) in
+    {34}let pkI: pkey = pk(skI1) in
+    {35}let s: seed = s1 in
+    {36}let sc: salt = sc1 in
+    {37}let skD: skey = skD1 in
+    {38}let ctr: counter = c0 in
+    {39}let req(rp: rpid,t: thr,d: date,lim: limit,is: iset,nV: nonce,eV: epkey,crt: bitstring) = rho in
+    {40}let cert(=rp,=o,vkV: pkey) = checksign(crt,pkR) in
+    {41}let rho2: bitstring = checksign(sigrho,vkV) in
+    {42}if (rho2 = rho) then
+    {43}if ((t = T21) && ((d = today) && ((lim = L2) && (is = IS)))) then
+    {44}let tau: bitstring = Htr(o,rp,nV,eV,H(rho)) in
+    {45}let sigD: bitstring = sign(DA(tau),skD) in
+    {46}let N: bitstring = Hnul(s,rp,d,ctr) in
+    {47}new r: bitstring;
+    {48}let pi: zkproof = zkp(r,MSO1,sigI1,pkI,idob1,ic1,s,ctr,pk(skD),sigD,is,d,t,tau,rp,lim,N) in
+    {49}new rs: bitstring;
+    {50}out(c, seal(eV,tau,(pi,N),rs))
+) | (
+    {51}in(c, (o_1: origin,rho_1: bitstring,sigrho_1: bitstring));
+    {52}let pkR_1: pkey = pk(skR) in
+    {53}let MSO: bitstring = choice[MSO1,MSO2] in
+    {54}let sigI: bitstring = choice[sigI1,sigI2] in
+    {55}let pkI_1: pkey = pk(choice[skI1,skI2]) in
+    {56}let idob: bitstring = choice[idob1,idob2] in
+    {57}let ic: bitstring = choice[ic1,ic2] in
+    {58}let s_1: seed = choice[s1,s2] in
+    {59}let sc_1: salt = choice[sc1,sc2] in
+    {60}let skD_1: skey = choice[skD1,skD2] in
+    {61}let ctr_1: counter = choice[c1,c0] in
+    {62}let req(rp_1: rpid,t_1: thr,d_1: date,lim_1: limit,is_1: iset,nV_1: nonce,eV_1: epkey,crt_1: bitstring) = rho_1 in
+    {63}let cert(=rp_1,=o_1,vkV_1: pkey) = checksign(crt_1,pkR_1) in
+    {64}let rho2_1: bitstring = checksign(sigrho_1,vkV_1) in
+    {65}if (rho2_1 = rho_1) then
+    {66}if ((t_1 = T21) && ((d_1 = today) && ((lim_1 = L2) && (is_1 = IS)))) then
+    {67}let tau_1: bitstring = Htr(o_1,rp_1,nV_1,eV_1,H(rho_1)) in
+    {68}let sigD_1: bitstring = sign(DA(tau_1),skD_1) in
+    {69}let N_1: bitstring = Hnul(s_1,rp_1,d_1,ctr_1) in
+    {70}new r_1: bitstring;
+    {71}let pi_1: zkproof = zkp(r_1,MSO,sigI,pkI_1,idob,ic,s_1,ctr_1,pk(skD_1),sigD_1,is_1,d_1,t_1,tau_1,rp_1,lim_1,N_1) in
+    {72}new rs_1: bitstring;
+    {73}out(c, seal(eV_1,tau_1,(pi_1,N_1),rs_1))
+)
+
+-- Observational equivalence in biprocess 1 (that is, biprocess 0, with let moved downwards):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (skI1,skI2));
+{7}new skA: skey;
+{8}out(c, skA);
+{9}out(c, sign(cert(rpA,oA,pk(skA)),skR));
+{10}new skB: skey;
+{11}out(c, skB);
+{12}out(c, sign(cert(rpB,oB,pk(skB)),skR));
+{13}new x1: bitstring;
+{14}new s1: seed;
+{15}new skD1: skey;
+{16}new sd1: salt;
+{17}new sc1: salt;
+{22}new x2: bitstring;
+{23}new s2: seed;
+{24}new skD2: skey;
+{25}new sd2: salt;
+{26}new sc2: salt;
+{28}let ic2: bitstring = item_c(Hcom(s2),sc2) in
+{27}let idob2: bitstring = item_dob(okdate(x2,T21),sd2) in
+{29}let MSO2: bitstring = mso(H(idob2),H(ic2),pk(skD2),today) in
+{30}let sigI2: bitstring = sign(MSO2,skI2) in
+{19}let ic1: bitstring = item_c(Hcom(s1),sc1) in
+{18}let idob1: bitstring = item_dob(okdate(x1,T21),sd1) in
+{20}let MSO1: bitstring = mso(H(idob1),H(ic1),pk(skD1),today) in
+{21}let sigI1: bitstring = sign(MSO1,skI1) in
+{31}out(c, (MSO1,sigI1,idob1,ic1,MSO2,sigI2,idob2,ic2));
+{6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+(
+    {32}in(c, (o: origin,rho: bitstring,sigrho: bitstring));
+    {39}let req(rp: rpid,t: thr,d: date,lim: limit,is: iset,nV: nonce,eV: epkey,crt: bitstring) = rho in
+    {33}let pkR: pkey = pk(skR) in
+    {40}let cert(=rp,=o,vkV: pkey) = checksign(crt,pkR) in
+    {41}let rho2: bitstring = checksign(sigrho,vkV) in
+    {42}if (rho2 = rho) then
+    {43}if ((t = T21) && ((d = today) && ((lim = L2) && (is = IS)))) then
+    {47}new r: bitstring;
+    {49}new rs: bitstring;
+    {38}let ctr: counter = c0 in
+    {35}let s: seed = s1 in
+    {46}let N: bitstring = Hnul(s,rp,d,ctr) in
+    {44}let tau: bitstring = Htr(o,rp,nV,eV,H(rho)) in
+    {37}let skD: skey = skD1 in
+    {45}let sigD: bitstring = sign(DA(tau),skD) in
+    {34}let pkI: pkey = pk(skI1) in
+    {48}let pi: zkproof = zkp(r,MSO1,sigI1,pkI,idob1,ic1,s,ctr,pk(skD),sigD,is,d,t,tau,rp,lim,N) in
+    {50}out(c, seal(eV,tau,(pi,N),rs))
+) | (
+    {51}in(c, (o_1: origin,rho_1: bitstring,sigrho_1: bitstring));
+    {62}let req(rp_1: rpid,t_1: thr,d_1: date,lim_1: limit,is_1: iset,nV_1: nonce,eV_1: epkey,crt_1: bitstring) = rho_1 in
+    {52}let pkR_1: pkey = pk(skR) in
+    {63}let cert(=rp_1,=o_1,vkV_1: pkey) = checksign(crt_1,pkR_1) in
+    {64}let rho2_1: bitstring = checksign(sigrho_1,vkV_1) in
+    {65}if (rho2_1 = rho_1) then
+    {66}if ((t_1 = T21) && ((d_1 = today) && ((lim_1 = L2) && (is_1 = IS)))) then
+    {70}new r_1: bitstring;
+    {72}new rs_1: bitstring;
+    {61}let ctr_1: counter = choice[c1,c0] in
+    {58}let s_1: seed = choice[s1,s2] in
+    {69}let N_1: bitstring = Hnul(s_1,rp_1,d_1,ctr_1) in
+    {67}let tau_1: bitstring = Htr(o_1,rp_1,nV_1,eV_1,H(rho_1)) in
+    {60}let skD_1: skey = choice[skD1,skD2] in
+    {68}let sigD_1: bitstring = sign(DA(tau_1),skD_1) in
+    {57}let ic: bitstring = choice[ic1,ic2] in
+    {56}let idob: bitstring = choice[idob1,idob2] in
+    {55}let pkI_1: pkey = pk(choice[skI1,skI2]) in
+    {54}let sigI: bitstring = choice[sigI1,sigI2] in
+    {53}let MSO: bitstring = choice[MSO1,MSO2] in
+    {71}let pi_1: zkproof = zkp(r_1,MSO,sigI,pkI_1,idob,ic,s_1,ctr_1,pk(skD_1),sigD_1,is_1,d_1,t_1,tau_1,rp_1,lim_1,N_1) in
+    {73}out(c, seal(eV_1,tau_1,(pi_1,N_1),rs_1))
+)
+
+Translating the process into Horn clauses...
+Termination warning: v ≠ v_1 && attacker2(v_2,v) && attacker2(v_2,v_1) -> bad
+Selecting 0
+Termination warning: v ≠ v_1 && attacker2(v,v_2) && attacker2(v_1,v_2) -> bad
+Selecting 0
+Completing...
+Termination warning: v ≠ v_1 && attacker2(v_2,v) && attacker2(v_2,v_1) -> bad
+Selecting 0
+Termination warning: v ≠ v_1 && attacker2(v,v_2) && attacker2(v_1,v_2) -> bad
+Selecting 0
+200 rules inserted. Base: 200 rules (69 with conclusion selected). Queue: 110 rules.
+400 rules inserted. Base: 396 rules (69 with conclusion selected). Queue: 85 rules.
+600 rules inserted. Base: 570 rules (69 with conclusion selected). Queue: 80 rules.
+800 rules inserted. Base: 764 rules (73 with conclusion selected). Queue: 36 rules.
+1000 rules inserted. Base: 766 rules (81 with conclusion selected). Queue: 11 rules.
+RESULT Observational equivalence is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Observational equivalence is true.
+
+--------------------------------------------------------------
+

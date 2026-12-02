@@ -1,0 +1,51 @@
+\section{System Overview and Security Requirements\label{sec:overview}}
+
+\subsection{The problem}
+An online shop that must refuse alcohol to anyone under 21 needs one fact about each customer. The usual ways of supplying it disclose far more. A scanned licence gives away a name, an address, an exact birth date and a document number. The ISO/IEC 18013-5 mobile driving licence (\emph{mdoc}) improves on this with selective disclosure: the issuer signs salted hashes of the attributes and the holder opens only the ones requested~\cite{iso18013}. Every presentation still carries the issuer's signature and the public key of the holder's device, however. Both are unique byte strings, so two services, or a service and the issuer, can match them and reconstruct where a person has been~\cite{euav}.
+
+Zero-knowledge presentations remove those identifiers. Google Wallet deploys them, and in August 2026 the EU Age Verification Blueprint made a zero-knowledge proof its mandatory presentation mechanism~\cite{euav}. The deployed design is deliberately minimal and leaves four gaps (Table~\ref{tab:compare}). The proof discloses a Boolean that the issuer computed at enrolment, so the credential must be reissued when its holder crosses a threshold. The issuer's public key is a public input, which tells the verifier the holder's state or country. There is no register of verifiers, so any site may ask. And nothing bounds how often one credential answers.
+
+\subsection{\sys{} in brief}
+\sys{} closes those four gaps and keeps what made the deployed scheme practical: the credential is an ordinary mdoc signed with ECDSA P-256, and the holder's key never leaves the phone's secure hardware. The wallet proves in zero knowledge that it holds an unexpired credential, signed by one of a published set of issuers and bound to this device, whose birth date falls on or before a threshold date~$T$. The brief's example, ``Age $>$ 21'', is read in its legal sense of 21 or older; any other threshold changes only $T$. The verifier receives the proof and a single-use pseudonym. It learns that the predicate is true, and neither the birth date, nor the name, nor the issuer, nor any value that links this presentation to another (Fig.~\ref{fig:learn}).
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig1_disclosure.pdf}
+\caption{What the verifier holds after one age check, under three designs. Only the last leaves it nothing that identifies or links the holder.}
+\label{fig:learn}
+\end{figure}
+
+\subsection{Actors, assets and end-to-end flow}
+Five parties take part (Fig.~\ref{fig:arch}). The \textbf{issuer}, a motor-vehicle agency or national identity provider, verifies the person's identity and signs the credential. The \textbf{holder} controls a \textbf{wallet} app whose device key lives in secure hardware. The \textbf{verifier} is the third-party service, reached through a browser or app that reports the calling origin. The \textbf{trust registry} is an append-only public log of issuer keys, proof circuits and verifier authorisations. A credential is issued once and renewed on a schedule; after that the issuer is absent. The wallet never calls home during a presentation and the verifier never contacts the issuer. This is the issuer, holder and verifier model of self-sovereign identity~\cite{vcdm}, with a proof on the wire in place of the credential. The assets are the holder's attributes, the unlinkability of the holder's activity, the issuer's signing key, the device key and the correctness of the verifier's decision.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig2_architecture.pdf}
+\caption{Architecture and trust boundaries. Numbers give the order of the flows; the issuer takes no part in a presentation.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Security requirements}
+Table~\ref{tab:req} states what the design must guarantee and where each guarantee is enforced.
+
+\begin{table}[!tb]
+\caption{Security requirements. C1 to C6 are the constraints of the proof (Section~\ref{sec:relation}); P1 to P7 are protocol steps (Section~\ref{sec:present}).}
+\label{tab:req}
+\tablefont
+\begin{tabularx}{\textwidth}{@{}L{0.55cm}L{2.8cm}Y L{2.0cm}L{4.0cm}@{}}
+\toprulec
+\thd{ID} & \thd{Requirement} & \thd{The system guarantees that\,\dots} & \thd{Property} & \thd{Enforced by}\\
+\midrulec
+\key{R1} & Predicate soundness & the verifier accepts only if an unexpired credential from an accepted issuer has a birth date on or before $T$ & Integrity, authentication & C1 to C4; knowledge soundness\\ \rowrule
+\key{R2} & Minimal disclosure & the verifier learns the accept bit and nothing else about the holder & Confidentiality & Zero knowledge; no holder data in the public input\\ \rowrule
+\key{R3} & Unlinkability & presentations cannot be linked across verifiers or sessions, even if verifiers and issuers collude & Privacy & Fresh proof randomness; C2; issuer-blind seed\\ \rowrule
+\key{R4} & Holder binding & only the enrolled device, with its user present, can present & Authentication & Hardware key; user verification; C5\\ \rowrule
+\key{R5} & Session binding & a proof is valid for one verifier, origin, request and nonce & Integrity & Transcript hash $\tau$ in the proof and under the device signature; P7\\ \rowrule
+\key{R6} & Bounded reuse & one credential yields at most $L$ accepted presentations per verifier per day & Abuse resistance & C6; nullifier store\\ \rowrule
+\key{R7} & Verifier accountability & only registered verifiers can ask, and only for their registered thresholds & Authorisation & Registration certificate; wallet checks in P3\\ \rowrule
+\key{R8} & No phone-home & the issuer cannot observe where or when a credential is used & Privacy & Offline verification; scheduled renewal\\ \rowrule
+\key{R9} & Availability & a presentation needs no online third party, and verification resists flooding & Availability & Cached registry data; session-gated verification\\ \rowrule
+\key{R10} & Agility & keys, circuits and algorithms are public, versioned and replaceable & Lifecycle & Registry log; suite identifiers (Section~\ref{sec:lifecycle})\\
+\botrulec
+\end{tabularx}
+\end{table}

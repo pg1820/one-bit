@@ -1,0 +1,89 @@
+2026-11-21T21:40:56+00:00
+Running ./mdoc_zk_test
+Run on (2 X 2100 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x2)
+  L1 Instruction 32 KiB (x2)
+  L2 Unified 2048 KiB (x2)
+  L3 Unified 266240 KiB (x1)
+Load Average: 0.53, 0.81, 0.74
+***WARNING*** ASLR is enabled, the results may have unreproducible noise in them.
+----------------------------------------------------------------------------------
+Benchmark                        Time             CPU   Iterations UserCounters...
+----------------------------------------------------------------------------------
+BM_MdocProver                  923 ms          913 ms            1 proof_bytes=359.924k
+BM_MdocProver                  789 ms          787 ms            1 proof_bytes=360.628k
+BM_MdocProver                  804 ms          802 ms            1 proof_bytes=360.308k
+BM_MdocProver                  794 ms          792 ms            1 proof_bytes=360.18k
+BM_MdocProver                  692 ms          692 ms            1 proof_bytes=360.116k
+BM_MdocProver                  763 ms          759 ms            1 proof_bytes=359.54k
+BM_MdocProver                  890 ms          885 ms            1 proof_bytes=360.948k
+BM_MdocProver                  668 ms          667 ms            1 proof_bytes=360.18k
+BM_MdocProver                  873 ms          870 ms            1 proof_bytes=360.436k
+BM_MdocProver                  765 ms          759 ms            1 proof_bytes=360.052k
+BM_MdocProver                  650 ms          650 ms            1 proof_bytes=360.564k
+BM_MdocProver                  726 ms          723 ms            1 proof_bytes=360.596k
+BM_MdocProver                  716 ms          715 ms            1 proof_bytes=361.268k
+BM_MdocProver                  706 ms          703 ms            1 proof_bytes=359.86k
+BM_MdocProver                  682 ms          673 ms            1 proof_bytes=360.244k
+BM_MdocProver_mean             763 ms          759 ms           15 proof_bytes=360.323k
+BM_MdocProver_median           763 ms          759 ms           15 proof_bytes=360.244k
+BM_MdocProver_stddev          83.4 ms         82.0 ms           15 proof_bytes=436.902
+BM_MdocProver_cv             10.94 %         10.80 %            15 proof_bytes=0.12%
+BM_MdocVerifier                398 ms          397 ms            2
+BM_MdocVerifier                345 ms          343 ms            2
+BM_MdocVerifier                444 ms          435 ms            2
+BM_MdocVerifier                404 ms          403 ms            2
+BM_MdocVerifier                431 ms          424 ms            2
+BM_MdocVerifier                333 ms          333 ms            2
+BM_MdocVerifier                416 ms          413 ms            2
+BM_MdocVerifier                415 ms          408 ms            2
+BM_MdocVerifier                392 ms          392 ms            2
+BM_MdocVerifier                361 ms          361 ms            2
+BM_MdocVerifier                390 ms          389 ms            2
+BM_MdocVerifier                407 ms          405 ms            2
+BM_MdocVerifier                469 ms          461 ms            2
+BM_MdocVerifier                422 ms          421 ms            2
+BM_MdocVerifier                384 ms          377 ms            2
+BM_MdocVerifier_mean           401 ms          397 ms           15
+BM_MdocVerifier_median         404 ms          403 ms           15
+BM_MdocVerifier_stddev        35.9 ms         34.0 ms           15
+BM_MdocVerifier_cv            8.95 %          8.54 %            15
+BM_MdocProver2                 888 ms          878 ms            1 proof_bytes=359.948k
+BM_MdocProver2                 851 ms          841 ms            1 proof_bytes=360.588k
+BM_MdocProver2                 996 ms          988 ms            1 proof_bytes=360.172k
+BM_MdocProver2                1018 ms         1016 ms            1 proof_bytes=360.012k
+BM_MdocProver2                 922 ms          922 ms            1 proof_bytes=360.556k
+BM_MdocProver2                1054 ms         1031 ms            1 proof_bytes=360.236k
+BM_MdocProver2                 877 ms          864 ms            1 proof_bytes=361.516k
+BM_MdocProver2                 933 ms          925 ms            1 proof_bytes=360.716k
+BM_MdocProver2                 892 ms          881 ms            1 proof_bytes=360.364k
+BM_MdocProver2                 926 ms          908 ms            1 proof_bytes=358.892k
+BM_MdocProver2                 854 ms          852 ms            1 proof_bytes=359.948k
+BM_MdocProver2                 819 ms          816 ms            1 proof_bytes=360.3k
+BM_MdocProver2                 997 ms          993 ms            1 proof_bytes=359.468k
+BM_MdocProver2                 798 ms          797 ms            1 proof_bytes=360.972k
+BM_MdocProver2                1027 ms         1021 ms            1 proof_bytes=360.076k
+BM_MdocProver2_mean            923 ms          916 ms           15 proof_bytes=360.251k
+BM_MdocProver2_median          922 ms          908 ms           15 proof_bytes=360.236k
+BM_MdocProver2_stddev         79.4 ms         77.9 ms           15 proof_bytes=615.041
+BM_MdocProver2_cv             8.60 %          8.50 %            15 proof_bytes=0.17%
+BM_MdocVerifier2               420 ms          418 ms            2
+BM_MdocVerifier2               362 ms          361 ms            2
+BM_MdocVerifier2               351 ms          350 ms            2
+BM_MdocVerifier2               399 ms          398 ms            2
+BM_MdocVerifier2               466 ms          466 ms            2
+BM_MdocVerifier2               425 ms          424 ms            2
+BM_MdocVerifier2               440 ms          439 ms            2
+BM_MdocVerifier2               393 ms          386 ms            2
+BM_MdocVerifier2               403 ms          397 ms            2
+BM_MdocVerifier2               359 ms          358 ms            2
+BM_MdocVerifier2               414 ms          394 ms            2
+BM_MdocVerifier2               392 ms          391 ms            2
+BM_MdocVerifier2               431 ms          426 ms            2
+BM_MdocVerifier2               333 ms          333 ms            2
+BM_MdocVerifier2               397 ms          395 ms            2
+BM_MdocVerifier2_mean          399 ms          396 ms           15
+BM_MdocVerifier2_median        399 ms          395 ms           15
+BM_MdocVerifier2_stddev       36.3 ms         35.6 ms           15
+BM_MdocVerifier2_cv           9.09 %          9.00 %            15

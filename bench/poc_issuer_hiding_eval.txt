@@ -1,0 +1,16 @@
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from issuer_hiding_eval
+[ RUN      ] issuer_hiding_eval.sweep
+[INFO][+  894.449 ms] [EVAL] revealed N=0  | wires=223876 terms=481833 pub=900 | compile=638 wit=0.8 prove=166 verify=83 ms | proof=434464 B | circ_rss=9 prove_rss=34 verify_rss=25 MB
+[INFO][+  912.191 ms] [EVAL] hidden   N=1  | wires=223882 terms=481839 pub=900 | compile=648 wit=0.7 prove=162 verify=94 ms | proof=434464 B | circ_rss=11 prove_rss=37 verify_rss=25 MB
+[INFO][+  952.960 ms] [EVAL] hidden   N=2  | wires=223888 terms=481845 pub=902 | compile=648 wit=0.9 prove=198 verify=98 ms | proof=434464 B | circ_rss=11 prove_rss=41 verify_rss=25 MB
+[INFO][+  924.941 ms] [EVAL] hidden   N=3  | wires=223896 terms=481853 pub=904 | compile=635 wit=0.9 prove=182 verify=101 ms | proof=434464 B | circ_rss=11 prove_rss=41 verify_rss=25 MB
+[INFO][+  865.136 ms] [EVAL] hidden   N=10 | wires=223944 terms=481901 pub=918 | compile=603 wit=0.8 prove=166 verify=89 ms | proof=434464 B | circ_rss=12 prove_rss=42 verify_rss=25 MB
+[INFO][+  907.356 ms] [EVAL] hidden   N=50 | wires=224204 terms=482161 pub=998 | compile=605 wit=0.9 prove=182 verify=111 ms | proof=434464 B | circ_rss=12 prove_rss=44 verify_rss=25 MB
+[       OK ] issuer_hiding_eval.sweep (5456 ms)
+[----------] 1 test from issuer_hiding_eval (5456 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (5456 ms total)
+[  PASSED  ] 1 test.

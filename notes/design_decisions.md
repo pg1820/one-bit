@@ -1,0 +1,40 @@
+# ONE BIT: design decisions and the alternatives rejected
+
+Project: CS-GY 6903, End-to-End Security Design, Scenario 6 (Self-Sovereign Identity).
+Working mode: the question "consult at each fork, or review a complete draft?" was left unanswered, so
+every decision below was made by the AI assistant on the stated assumption "draft first, review after".
+Each entry names what was rejected, so that any of them can be overruled.
+
+| # | Decision | Rejected | Why | In the report |
+|---|---|---|---|---|
+| D1 | Scenario 6: prove an age predicate without revealing identity | Scenario 7, post-quantum messaging (the assistant's first recommendation); Scenario 5, oblivious RAM (named as the most exotic) | The author's criteria: unique, deep, visually strong, able to earn full marks. Scenario 6 has deployed systems to validate against (Google Wallet, the EU blueprint) and four open gaps to design for | Section 7.2 |
+| D2 | Keep the credential an unmodified ISO/IEC 18013-5 mdoc signed with ECDSA P-256 | BBS or CL credentials; a credential built for SNARKs (zk-creds); a new issuer signature | Issuers and phone secure elements already support ECDSA P-256 and nothing else; a new scheme loses hardware binding and needs new issuing infrastructure | Sections 1.2, 5.1 |
+| D3 | Transparent proof system: sumcheck with Ligero ("Longfellow"), no trusted setup | Groth16 over the ECDSA credential (Crescent: trusted setup, 1.1 GB proving key, 149.7 s of preparation per credential); STARKs (prover time and memory on a phone) | Removes a global trust assumption, proves ECDSA and SHA-256 natively, is deployed and independently analysed; the cost is a 0.2 to 0.4 MB proof on an HTTPS upload | Section 5.1, Fig. 6, Table 4 |
+| D4 | Compute the predicate inside the proof on the hidden `birth_date`; thresholds only from the policy set {13, 16, 18, 21, 25, 65} | The deployed approach: an issuer-computed Boolean (`age_over_18`) revealed by an equality check | One credential answers any permitted threshold on any day, with no reissue at a birthday; a fixed policy set bounds predicate probing to log2(7) bits | Sections 4.4, 4.5 (C4), Table 3 |
+| D5 | Exact-match date: the wallet answers only if the verifier's date equals its own; `thr(d, a)` with the 28 February rule | A one-day tolerance (the assistant's first draft); a verifier-stated date with no check | A tolerance lets a verifier shift the threshold and a holder pass a day early. The rule was checked exhaustively: 16,249,454,760 cases, no mismatch | Sections 4.4 (P3), 6.2, Table 6 row 8 |
+| D6 | Issuer hiding by one-of-n membership against an issuer set that is a public input | A public issuer key (the deployed design); a Merkle tree of issuer keys (first draft) | A plain list costs about 7 wires per key and leaves the proof size unchanged in a proof of concept with n = 50; a tree only pays off for thousands of keys | Section 4.5 (C2), Table 4, Table 6 row 6 |
+| D7 | Rate limit by nullifier `N = H("OB-nul" ‖ s ‖ rp ‖ d ‖ i)`, `i < L`, with a holder-chosen seed `s` committed in one extra mdoc item | Keying the nullifier with the issuer's salt (first draft: the issuer could link); deriving it from the hardware key (no such operation exists); single-use batch attestations; no limit at all | Bounds lending and farming to L per verifier per day without giving the issuer or colluding verifiers a linking handle | Section 4.5 (C6), Section 6.1, Table 6 row 7 |
+| D8 | Bind every proof to the session: transcript hash τ over origin, verifier, nonce, HPKE key and request, signed by the device key and checked inside the proof; Bluetooth proximity for cross-device use; user verification on every signature | Nonce-only binding; relying on TLS alone; no proximity check | Replay, modification, man-in-the-middle and the two remote relay variants all fail on τ or on proximity; only the adult in the room remains | Sections 3, 4.4 (P2 to P7), Fig. 3, Fig. 4 |
+| D9 | Seal the response to the verifier with HPKE in addition to TLS | TLS that ends at a content network or is visible to browser extensions | Keeps the result and the proof away from intermediaries and ties the ciphertext to the session through the associated data | Section 4.4 (P6), Table 4 |
+| D10 | A public, append-only, witness-cosigned log for issuer sets, circuit hashes, verifier registrations and the threshold policy; tree heads signed with ECDSA P-256 and ML-DSA-65 | A signed trust list with no history; no verifier registration (the EU blueprint); circuit governance left undefined (EUDI TS13) | Makes equivocation detectable, lets wallets refuse unregistered or over-asking verifiers, and gives circuits an auditable identity | Sections 4.2, 6.1, Table 2 (A6) |
+| D11 | 30-day credentials renewed on a fixed three-week schedule; optional sorted-list non-revocation proof | Status lists or online status checks (phone-home); long-lived credentials | Short life bounds theft and error without the issuer ever seeing where a credential is used; fixed renewal leaks nothing through timing | Sections 4.3, 4.6 |
+| D12 | Hybrid post-quantum transport now (X25519MLKEM768); staged migration for signatures | Waiting; moving credentials to post-quantum signatures today | Recorded traffic is the urgent exposure; secure hardware and audited circuits for ML-DSA do not exist yet, so signatures move in stages | Section 4.6, Table 4 |
+| D13 | No fallback to a plain, linkable mdoc presentation | The EU blueprint's fallback | A fallback is a downgrade path; the cost is that phones unable to prove are excluded | Table 3 (Downgrade) |
+
+## Limits that the report states
+
+- The extended circuit (C2, C4, C6 added to the deployed mdoc circuit) was not built. Its cost is an estimate
+  from parts that were measured: the published one- and two-attribute circuits, the SHA-256 circuit and the
+  issuer-hiding proof of concept (see `bench/README.md`).
+- The protocol was machine-checked with ProVerif 2.05 in a symbolic model (see `proverif/README.md`). That
+  model assumes ideal cryptography, an honest platform and TLS to the shop's page. It does not cover the
+  circuit code, Bluetooth distance or the nullifier store.
+- A willing adult next to a minor defeats any age check. The design only limits how far that scales.
+
+## What the checks changed (after the first draft)
+
+| Before | After |
+|---|---|
+| "No symbolic verifier could be installed" | ProVerif built from its authors' source package; 18 models run |
+| Each binding assumed necessary on its own | The origin is bound twice (wallet check and transcript hash); either alone suffices |
+| Extensions estimated at about 0.1 s on a phone, 1.3 s in total | Two-attribute circuit measured 21 percent slower than one-attribute; estimate raised to about 1.5 s |

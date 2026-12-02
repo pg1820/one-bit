@@ -1,0 +1,71 @@
+diff --git a/lib/circuits/mdoc/mdoc_zk_test.cc b/lib/circuits/mdoc/mdoc_zk_test.cc
+index b808af4..18c9c22 100644
+--- a/lib/circuits/mdoc/mdoc_zk_test.cc
++++ b/lib/circuits/mdoc/mdoc_zk_test.cc
+@@ -678,6 +678,7 @@ void BM_MdocProver(benchmark::State& state) {
+         test->pky.as_pointer, test->transcript, test->transcript_size, attrs,
+         num_attrs, (const char*)test->now, &zkproof, &proof_len, &zk_spec);
+     EXPECT_EQ(ret, MDOC_PROVER_SUCCESS);
++    state.counters["proof_bytes"] = static_cast<double>(proof_len);  // added for the ONE BIT report: print the proof size
+     free(zkproof);
+   }
+ }
+@@ -720,5 +721,58 @@ void BM_MdocVerifier(benchmark::State& state) {
+ 
+ BENCHMARK(BM_MdocVerifier);
+ 
++// Added for the ONE BIT report: the published two-attribute circuit (kZkSpecs[1]).
++void BM_MdocProver2(benchmark::State& state) {
++  set_log_level(ERROR);
++  const ZkSpecStruct& zk_spec_2 = kZkSpecs[1];
++  size_t circuit_len;
++  uint8_t* circuit;
++  EXPECT_EQ(generate_circuit(&zk_spec_2, &circuit, &circuit_len),
++            CIRCUIT_GENERATION_SUCCESS);
++  constexpr int num_attrs = 2;
++  RequestedAttribute attrs[num_attrs] = {test::age_over_18, test::age_over_18};
++  const struct MdocTests* test = &mdoc_tests[0];
++  for (auto _ : state) {
++    uint8_t* zkproof;
++    size_t proof_len;
++    MdocProverErrorCode ret = run_mdoc_prover(
++        circuit, circuit_len, test->mdoc, test->mdoc_size, test->pkx.as_pointer,
++        test->pky.as_pointer, test->transcript, test->transcript_size, attrs,
++        num_attrs, (const char*)test->now, &zkproof, &proof_len, &zk_spec_2);
++    EXPECT_EQ(ret, MDOC_PROVER_SUCCESS);
++    state.counters["proof_bytes"] = static_cast<double>(proof_len);
++    free(zkproof);
++  }
++}
++BENCHMARK(BM_MdocProver2);
++
++void BM_MdocVerifier2(benchmark::State& state) {
++  set_log_level(ERROR);
++  const ZkSpecStruct& zk_spec_2 = kZkSpecs[1];
++  size_t circuit_len;
++  uint8_t* circuit;
++  EXPECT_EQ(generate_circuit(&zk_spec_2, &circuit, &circuit_len),
++            CIRCUIT_GENERATION_SUCCESS);
++  constexpr int num_attrs = 2;
++  RequestedAttribute attrs[num_attrs] = {test::age_over_18, test::age_over_18};
++  const struct MdocTests* test = &mdoc_tests[0];
++  uint8_t* zkproof;
++  size_t proof_len;
++  MdocProverErrorCode retp = run_mdoc_prover(
++      circuit, circuit_len, test->mdoc, test->mdoc_size, test->pkx.as_pointer,
++      test->pky.as_pointer, test->transcript, test->transcript_size, attrs,
++      num_attrs, (const char*)test->now, &zkproof, &proof_len, &zk_spec_2);
++  EXPECT_EQ(retp, MDOC_PROVER_SUCCESS);
++  for (auto _ : state) {
++    MdocVerifierErrorCode retv = run_mdoc_verifier(
++        circuit, circuit_len, test->pkx.as_pointer, test->pky.as_pointer,
++        test->transcript, test->transcript_size, attrs, num_attrs,
++        (const char*)test->now, zkproof, proof_len, test->doc_type, &zk_spec_2);
++    EXPECT_EQ(retv, MDOC_VERIFIER_SUCCESS);
++  }
++  free(zkproof);
++}
++BENCHMARK(BM_MdocVerifier2);
++
+ }  // namespace
+ }  // namespace proofs

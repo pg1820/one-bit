@@ -1,0 +1,52 @@
+\section{Design Process Reflection: AI-Assisted and Human-in-the-Loop\label{sec:reflection}}
+
+\subsection{How the work was divided}
+I produced this design with an AI assistant: Anthropic's Claude (model Claude Fable~5.2) in the Claude app, with web search, a sandboxed Linux workspace and my project folder, on 21~November 2026. It read the brief, ran \nsearch{} searches, read \ndocs{} source documents, proposed the architecture, wrote the text, drew the figures, typeset the report and, at the end, built a protocol verifier and the published prover from source. I set the objective, questioned its first recommendation, rejected its first figures and challenged its stated limits (Fig.~\ref{fig:process}).
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig7_process.pdf}
+\caption{Who did what. The numbers give the order of the hand-offs between the author (upper lane) and the AI assistant (lower lane).}
+\label{fig:process}
+\end{figure}
+
+\begin{table}[!tb]
+\caption{The assistant's first positions that did not survive checking.}
+\label{tab:ailog}
+\tablefont\fontsize{7.8}{9.2}\selectfont
+\begin{tabularx}{\textwidth}{@{}L{0.35cm}L{5.25cm}Y L{3.95cm}@{}}
+\toprulec
+ & \thd{First position of the assistant} & \thd{What checking showed} & \thd{Effect on the report}\\
+\midrulec
+\key{1} & The EU blueprint treats zero-knowledge proofs as optional & They are the mandatory presentation mechanism since the August 2026 revision~\cite{euav} & Section~\ref{sec:overview} and Table~\ref{tab:compare} use the 2026 text\\ \rowrule
+\key{2} & Hybrid ML-KEM key exchange for TLS is still an Internet-Draft & It was published as RFC~10024 in August 2026~\cite{rfc10024} & Cited as a standard\\ \rowrule
+\key{3} & The proof is statistically zero-knowledge, so safe against any future attacker & Zero knowledge is computational, in the random-oracle model; no post-quantum claim is made~\cite{cascudo} & Claim removed; Section~\ref{sec:analysis} is worded accordingly\\ \rowrule
+\key{4} & The chosen proof system is simply ``a zk-SNARK'' & Its authors call it a NARK; Ligero's authors and the EU texts say zk-SNARK & Section~\ref{sec:proofchoice} states the difference\\ \rowrule
+\key{5} & Crescent binds presentations to the hardware key with a second proof system & The paper does not discuss device binding~\cite{crescent} & Statement dropped\\ \rowrule
+\key{6} & Hide the issuer with a Merkle tree of issuer keys & A proof of concept does it with a plain list at about 7 wires per key~\cite{hiddenissuer} & C2 simplified; its cost is measured, not guessed\\ \rowrule
+\key{7} & Key the nullifier with the salt the issuer puts in the credential & The issuer knows that salt and could link presentations with a verifier's help & A holder-chosen seed, committed in the credential (C6)\\ \rowrule
+\key{8} & Let the verifier state the date and let the wallet tolerate one day of difference & The tolerance lets a verifier shift the threshold and a holder pass a day early & Exact-match date rule (P3)\\ \rowrule
+\key{9} & No symbolic verifier can be installed in the sandbox & Two download routes were blocked and it stopped there; the source on the authors' site was reachable & ProVerif built from source; machine check in Section~\ref{sec:analysis}\\ \rowrule
+\key{10} & Every binding is needed on its own & ProVerif: the origin is bound twice, and either binding alone suffices & Reported as defence in depth (Table~\ref{tab:pv})\\ \rowrule
+\key{11} & The three additions cost about 0.1~s on a phone & The published two-attribute circuit, timed here, is 21\% slower than the one-attribute circuit & Estimate raised from 1.3~s to 1.5~s\\
+\botrulec
+\end{tabularx}
+\end{table}
+
+\subsection{Where human judgement changed the outcome}
+Asked which scenario to take, the assistant recommended post-quantum messaging (Scenario~7), which has the most deployed systems to validate against. I asked why, and which scenario was the most exotic; it named Scenario~5, oblivious RAM, and warned that nothing comparable is deployed. I then stated what the result had to be: unique, deep, visually strong and able to earn full marks. Against those criteria the assistant dropped its own recommendation and chose Scenario~6. I did not pick the scenario; I changed the objective, and the answer changed with it. A recommendation is conditional on an objective, and the objective is the human's to supply.
+
+The second case is a decision I did not make. The assistant asked whether I wanted to be consulted at each design fork or to review a complete draft. I left the question unanswered, and it went ahead on the stated assumption of draft first, review after. That is how a default becomes a decision: the choices in Table~\ref{tab:prims} are the assistant's, each listed with the alternative it rejected so that a reviewer, starting with me, has something concrete to overrule.
+
+The third case is the figures. The first set was flat. I asked whether that was the best it could do; the assistant agreed it was not and showed two redrawn samples. I accepted the direction and set four requirements: crisper rendering, a different hue for each role, no overlaps and clear labels. It turned one into a test: its drawing code measures every label and reports collisions, and all seven figures were redrawn until none was left.
+
+The fourth case came after the draft, which admitted two limits: no machine check of the protocol and no build of the extended circuit. I asked whether they could be overcome. The first had been accepted too early: two download routes were blocked and the assistant had written that no verifier could be installed, yet the tool's source was available from its authors. Building it needed my approval; I gave it, and Section~\ref{sec:analysis} now reports 18 ProVerif models. For the second the assistant advised against building the circuit and offered a smaller step, timing the published prover, which I took. That measurement corrected the assistant's own cost estimate.
+
+\subsection{What the assistant got wrong, and how it was caught}
+The assistant checked each external fact against a primary source and logged every case in which its first position did not survive (Table~\ref{tab:ailog}). Its knowledge was stale, because the field had moved since its training (rows~1 and~2). It over-claimed: it first called the proof's privacy unconditional, which the independent analysis does not support (row~3). It leaned on summaries: a property it attributed to a research prototype is absent from the paper (row~5). Rows~7 and~8 are design errors it found by attacking its own first draft, and rows~9 to~11 fell only when I questioned the limits and a tool was run. None of the eleven would be visible in a fluent final text, which is the argument for asking an assistant for its log and not only its result.
+
+
+\subsection{What stays with the human}
+Three things could not be delegated. The first is the trust assumptions: whether an issuer will copy one extra value into a credential, or whether a 30-day lifetime is acceptable, are judgements about institutions, not cryptography. The second is the limit of the evidence: the extended circuit was not built and the machine check covers a symbolic model, not the code; the report says so because fluent prose would otherwise hide it. The third is accountability: the assistant produced the figures and the prose, but I submit them and answer for them.
+
+\runin{What I would do differently.} State the objective before asking for a recommendation. Decide in advance where I want to be interrupted. Ask for the rejected alternative with every proposal, and of every ``could not'' how often it was tried. Treat the assistant's memory as a lead to be checked, never as evidence.

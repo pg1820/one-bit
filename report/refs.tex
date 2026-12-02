@@ -1,0 +1,47 @@
+\FloatBarrier
+\section*{References\label{sec:refs}}
+\addcontentsline{toc}{section}{References}
+\begingroup
+\fontsize{7.6}{9.3}\selectfont
+\setlength{\columnsep}{18pt}
+\setlength{\bibsep}{1.8pt}
+\renewcommand{\bibsection}{}
+\renewcommand{\bibnumfmt}[1]{\textcolor{navy}{\sffamily\bfseries[#1]}}
+\begin{multicols}{2}
+\begin{thebibliography}{99}
+\raggedright\hyphenpenalty=10000\interlinepenalty=10000
+\bibitem{iso18013} ISO/IEC 18013-5:2021, \emph{Personal identification: ISO-compliant driving licence. Part~5: Mobile driving licence (mDL) application}, 2021.
+\bibitem{euav} European Commission, \emph{EU Age Verification Blueprint}: Architecture and Technical Specifications; Annex~B, Zero Knowledge Proofs; Threat Model. 2026 revision. \url{https://ageverification.dev} (read 21~Nov.\ 2026).
+\bibitem{vcdm} W3C, \emph{Verifiable Credentials Data Model v2.0}. W3C Recommendation, 15~May 2025.
+\bibitem{cascudo} I.~Cascudo, C.~Hazay, M.~Venkitasubramaniam and E.~Yogev, ``Independent security analysis of Longfellow ZK,'' technical report, Dec.\ 2025. \url{https://google.github.io/longfellow-zk/reviews/Longfellow_security_2025_12_15.pdf}
+\bibitem{sok} S.~Chaliasos \emph{et al.}, ``SoK: What don't we know? Understanding security vulnerabilities in SNARKs,'' in \emph{USENIX Security}, 2024.
+\bibitem{krs} D.~Khovratovich, R.~D.~Rothblum and L.~Soukhanov, ``How to prove false statements: practical attacks on Fiat--Shamir,'' in \emph{CRYPTO}, 2025; IACR ePrint 2025/118.
+\bibitem{lfreviews} Longfellow ZK project, ``Reviews'': Trail of Bits security review (Aug.\ 2025), ISRG circuit review (Oct.\ 2025). \url{https://google.github.io/longfellow-zk/docs/reviews}
+\bibitem{desmedt} Y.~Desmedt, C.~Goutier and S.~Bengio, ``Special uses and abuses of the Fiat--Shamir passport protocol,'' in \emph{CRYPTO~'87}, LNCS~293, Springer, 1988, pp.~21--39.
+\bibitem{rfc9162} B.~Laurie, E.~Messeri and R.~Stradling, ``Certificate Transparency Version~2.0,'' RFC~9162, Dec.\ 2021.
+\bibitem{ts13} European Commission, EUDI Wallet Technical Specification~13, \emph{Implementation of Zero-Knowledge Proofs based on arithmetic circuits in the EUDI Wallet}, v1.0.1, 30~Jan.\ 2026.
+\bibitem{etsi475} ETSI TS 119~475 V1.2.1, \emph{Relying party attributes supporting EUDI Wallet user's authorization decisions}, Mar.\ 2026.
+\bibitem{dcapi} W3C, \emph{Digital Credentials}. W3C Working Draft, 5~Nov.\ 2026.
+\bibitem{oid4vp} O.~Terbu \emph{et al.}, \emph{OpenID for Verifiable Presentations~1.0}. OpenID Foundation, Final Specification, July 2025.
+\bibitem{pxp} FIDO Alliance, \emph{Proximity Exchange Protocol} (formerly CTAP hybrid transport). Working Draft, 17~July 2026.
+\bibitem{rfc9180} R.~Barnes, K.~Bhargavan, B.~Lipp and C.~Wood, ``Hybrid Public Key Encryption,'' RFC~9180, Feb.\ 2022.
+\bibitem{frigo} M.~Frigo and a.~shelat, ``Anonymous credentials from ECDSA,'' \emph{IACR Communications in Cryptology}, 3(1), 2026; ePrint 2024/2010 (Algorithm~10; Tables~7 and~13); and the authors' talk at Real World Crypto 2025.
+\bibitem{bobolz} J.~Bobolz, F.~Eidens, S.~Krenn, S.~Ramacher and K.~Samelin, ``Issuer-hiding attribute-based credentials,'' in \emph{CANS 2021}, LNCS~13099, Springer, pp.~158--178.
+\bibitem{clonewars} J.~Camenisch \emph{et al.}, ``How to win the clonewars: efficient periodic $n$-times anonymous authentication,'' in \emph{ACM CCS}, 2006, pp.~201--210.
+\bibitem{zkcreds} M.~Rosenberg, J.~White, C.~Garman and I.~Miers, ``zk-creds: flexible anonymous credentials from zkSNARKs and existing identity infrastructure,'' in \emph{IEEE S\&P}, 2023. doi:10.1109/SP46215.2023.00108.
+\bibitem{lfv2} M.~Frigo, ``Add Longfellow v2 and experimental ML-DSA circuits,'' pull request~217, \code{longfellow-zk/longfellow-zk}, GitHub, 24~Oct.\ 2026. Section~\ref{sec:analysis} times commit \code{1424f50} (19~Nov.\ 2026) of this repository.
+\bibitem{groth} J.~Groth, ``On the size of pairing-based non-interactive arguments,'' in \emph{EUROCRYPT 2016}, LNCS~9666, Springer, pp.~305--326.
+\bibitem{crescent} C.~Paquin, G.-V.~Policharla and G.~Zaverucha, ``Crescent: stronger privacy for existing credentials,'' IACR ePrint 2024/2013.
+\bibitem{gordiehowe} C.~Sharp and P.~Grubbs, ``Faster and smaller anonymous credentials from standardized signatures,'' IACR ePrint 2026/2615.
+\bibitem{ligero} S.~Ames, C.~Hazay, Y.~Ishai and M.~Venkitasubramaniam, ``Ligero: lightweight sublinear arguments without a trusted setup,'' in \emph{ACM CCS}, 2017, pp.~2087--2104.
+\bibitem{sokac} C.~Bormann and A.~Lehmann, ``SoK: Anonymous credentials for digital identity wallets,'' IACR ePrint 2026/330.
+\bibitem{hiddenissuer} thibmeu, ``Hidden-issuer (anchor-hiding) credential proofs,'' proof-of-concept branch \code{hidden-issuer-poc} of \code{longfellow-zk}, GitHub, commit \code{4e2f6dd}, June~2026.
+\bibitem{rfc10024} K.~Kwiatkowski \emph{et al.}, ``Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS~1.3,'' RFC~10024, Aug.\ 2026.
+\bibitem{fips} NIST, FIPS~203 (ML-KEM) and FIPS~204 (ML-DSA), Aug.\ 2024; FIPS~186-5, \emph{Digital Signature Standard}, Feb.\ 2023.
+\bibitem{bonehshoup} D.~Boneh and V.~Shoup, \emph{A Graduate Course in Applied Cryptography}, version~0.6, Jan.\ 2023, chapter~19.
+\bibitem{proverif} B.~Blanchet, B.~Smyth, V.~Cheval and M.~Sylvestre, \emph{ProVerif 2.05: Automatic Cryptographic Protocol Verifier, User Manual and Tutorial}, Oct.\ 2023.\newline{\fontsize{7.0}{9.3}\selectfont\url{https://bblanche.gitlabpages.inria.fr/proverif/manual.pdf}}
+\end{thebibliography}
+\end{multicols}
+\par\vspace{2.5pt}{\color{hair}\hrule height 0.5pt}\vspace{4pt}
+\noindent\raggedright{\sffamily\bfseries\color{navy}Project files.}\enspace ProVerif models and logs, benchmark logs, scripts and figure sources: \url{https://github.com/pg1820/one-bit}. Public until this project is graded, then on request.\par
+\endgroup

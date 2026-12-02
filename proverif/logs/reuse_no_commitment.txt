@@ -1,0 +1,578 @@
+Process 0 (that is, the initial process):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (pk(skI1),pk(skI2)));
+{6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+{7}new skS: skey;
+{8}out(c, pk(skS));
+{9}let crtS: bitstring = sign(cert(rpS,oS,pk(skS)),skR) in
+{10}out(c, crtS);
+{11}new xr: bitstring;
+{12}new skDr: skey;
+{13}new sdr: salt;
+{14}new scr: salt;
+{15}let idobr: bitstring = item_dob(okdate(xr,T21),sdr) in
+{16}let icr: bitstring = item_c(Hcom(sr),scr) in
+{17}let MSOr: bitstring = mso(H(idobr),H(icr),pk(skDr),today) in
+{18}out(c, (MSOr,sign(MSOr,skI1),idobr,icr,pk(skDr)));
+(
+    {19}!
+    {20}let skS_1: skey = skS in
+    {21}new nV: nonce;
+    {22}new eskV: ekey;
+    {23}let rho: bitstring = req(rpS,T21,today,L2,IS,nV,epk(eskV),crtS) in
+    {24}out(c, (rho,sign(rho,skS_1)));
+    {25}in(c, resp: bitstring);
+    {26}let tau: bitstring = Htr(oS,rpS,nV,epk(eskV),H(rho)) in
+    {27}let (pi: zkproof,N: bitstring) = open(eskV,tau,resp) in
+    {28}if (verify(pi,IS,today,T21,tau,rpS,L2,N) = true) then
+    {29}event AcceptN(N)
+) | (
+    {30}!
+    {31}let skD: skey = skDr in
+    {32}in(c, m: bitstring);
+    {33}out(c, sign(DA(m),skD))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (pk(skI1),pk(skI2)));
+{7}new skS: skey;
+{8}out(c, pk(skS));
+{9}let crtS: bitstring = sign(cert(rpS,oS,pk(skS)),skR) in
+{10}out(c, crtS);
+{11}new xr: bitstring;
+{12}new skDr: skey;
+{13}new sdr: salt;
+{14}new scr: salt;
+{16}let icr: bitstring = item_c(Hcom(sr),scr) in
+{15}let idobr: bitstring = item_dob(okdate(xr,T21),sdr) in
+{17}let MSOr: bitstring = mso(H(idobr),H(icr),pk(skDr),today) in
+{18}out(c, (MSOr,sign(MSOr,skI1),idobr,icr,pk(skDr)));
+(
+    {19}!
+    {21}new nV: nonce;
+    {22}new eskV: ekey;
+    {6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+    {23}let rho: bitstring = req(rpS,T21,today,L2,IS,nV,epk(eskV),crtS) in
+    {20}let skS_1: skey = skS in
+    {24}out(c, (rho,sign(rho,skS_1)));
+    {25}in(c, resp: bitstring);
+    {26}let tau: bitstring = Htr(oS,rpS,nV,epk(eskV),H(rho)) in
+    {27}let (pi: zkproof,N: bitstring) = open(eskV,tau,resp) in
+    {28}if (verify(pi,IS,today,T21,tau,rpS,L2,N) = true) then
+    {29}event AcceptN(N)
+) | (
+    {30}!
+    {32}in(c, m: bitstring);
+    {31}let skD: skey = skDr in
+    {33}out(c, sign(DA(m),skD))
+)
+
+-- Query not event(AcceptN(N_1)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 142 rules (62 with conclusion selected). Queue: 6 rules.
+Starting query not event(AcceptN(N_1))
+goal reachable: attacker(s) -> event(AcceptN(Hnul(s,rpS,today,c0)))
+
+Derivation:
+Abbreviations:
+eskV_1 = eskV[!1 = @sid]
+nV_1 = nV[!1 = @sid]
+
+1. The attacker has some term r.
+attacker(r).
+
+2. Using the function c0 the attacker may obtain c0.
+attacker(c0).
+
+3. Using the function today the attacker may obtain today.
+attacker(today).
+
+4. Using the function rpS the attacker may obtain rpS.
+attacker(rpS).
+
+5. We assume as hypothesis that
+attacker(s).
+
+6. By 5, the attacker may know s.
+By 4, the attacker may know rpS.
+By 3, the attacker may know today.
+By 2, the attacker may know c0.
+Using the function Hnul the attacker may obtain Hnul(s,rpS,today,c0).
+attacker(Hnul(s,rpS,today,c0)).
+
+7. Using the function L2 the attacker may obtain L2.
+attacker(L2).
+
+8. The message sign(cert(rpS,oS,pk(skS[])),skR[]) may be sent to the attacker at output {10}.
+attacker(sign(cert(rpS,oS,pk(skS[])),skR[])).
+
+9. The message (req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[])) may be sent to the attacker at output {24}.
+attacker((req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]))).
+
+10. By 9, the attacker may know (req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[])).
+Using the function 1-proj-2-tuple the attacker may obtain req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+attacker(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+
+11. By 10, the attacker may know req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+Using the function 7-proj-req the attacker may obtain epk(eskV_1).
+attacker(epk(eskV_1)).
+
+12. By 10, the attacker may know req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+Using the function 6-proj-req the attacker may obtain nV_1.
+attacker(nV_1).
+
+13. The message (pk(skI1[]),pk(skI2[])) may be sent to the attacker at output {5}.
+attacker((pk(skI1[]),pk(skI2[]))).
+
+14. By 13, the attacker may know (pk(skI1[]),pk(skI2[])).
+Using the function 2-proj-2-tuple the attacker may obtain pk(skI2[]).
+attacker(pk(skI2[])).
+
+15. By 13, the attacker may know (pk(skI1[]),pk(skI2[])).
+Using the function 1-proj-2-tuple the attacker may obtain pk(skI1[]).
+attacker(pk(skI1[])).
+
+16. By 15, the attacker may know pk(skI1[]).
+By 14, the attacker may know pk(skI2[]).
+Using the function set2 the attacker may obtain set2(pk(skI1[]),pk(skI2[])).
+attacker(set2(pk(skI1[]),pk(skI2[]))).
+
+17. Using the function T21 the attacker may obtain T21.
+attacker(T21).
+
+18. By 4, the attacker may know rpS.
+By 17, the attacker may know T21.
+By 3, the attacker may know today.
+By 7, the attacker may know L2.
+By 16, the attacker may know set2(pk(skI1[]),pk(skI2[])).
+By 12, the attacker may know nV_1.
+By 11, the attacker may know epk(eskV_1).
+By 8, the attacker may know sign(cert(rpS,oS,pk(skS[])),skR[]).
+Using the function req the attacker may obtain req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+attacker(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+
+19. By 18, the attacker may know req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+Using the function H the attacker may obtain H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+attacker(H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+
+20. Using the function oS the attacker may obtain oS.
+attacker(oS).
+
+21. By 20, the attacker may know oS.
+By 4, the attacker may know rpS.
+By 12, the attacker may know nV_1.
+By 11, the attacker may know epk(eskV_1).
+By 19, the attacker may know H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+Using the function Htr the attacker may obtain Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+attacker(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))).
+
+22. The message Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))) that the attacker may have by 21 may be received at input {32}.
+So the message sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]) may be sent to the attacker at output {33}.
+attacker(sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[])).
+
+23. The message (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])) may be sent to the attacker at output {18}.
+attacker((mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[]))).
+
+24. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 1-proj-5-tuple the attacker may obtain mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today).
+attacker(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today)).
+
+25. By 24, the attacker may know mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today).
+Using the function 3-proj-mso the attacker may obtain pk(skDr[]).
+attacker(pk(skDr[])).
+
+26. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 4-proj-5-tuple the attacker may obtain item_c(Hcom(sr[]),scr[]).
+attacker(item_c(Hcom(sr[]),scr[])).
+
+27. By 26, the attacker may know item_c(Hcom(sr[]),scr[]).
+Using the function 2-proj-item_c the attacker may obtain scr[].
+attacker(scr[]).
+
+28. The attacker initially knows sr[].
+attacker(sr[]).
+
+29. By 28, the attacker may know sr[].
+Using the function Hcom the attacker may obtain Hcom(sr[]).
+attacker(Hcom(sr[])).
+
+30. By 29, the attacker may know Hcom(sr[]).
+By 27, the attacker may know scr[].
+Using the function item_c the attacker may obtain item_c(Hcom(sr[]),scr[]).
+attacker(item_c(Hcom(sr[]),scr[])).
+
+31. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 3-proj-5-tuple the attacker may obtain item_dob(okdate(xr[],T21),sdr[]).
+attacker(item_dob(okdate(xr[],T21),sdr[])).
+
+32. By 31, the attacker may know item_dob(okdate(xr[],T21),sdr[]).
+Using the function 2-proj-item_dob the attacker may obtain sdr[].
+attacker(sdr[]).
+
+33. By 31, the attacker may know item_dob(okdate(xr[],T21),sdr[]).
+Using the function 1-proj-item_dob the attacker may obtain okdate(xr[],T21).
+attacker(okdate(xr[],T21)).
+
+34. By 33, the attacker may know okdate(xr[],T21).
+By 32, the attacker may know sdr[].
+Using the function item_dob the attacker may obtain item_dob(okdate(xr[],T21),sdr[]).
+attacker(item_dob(okdate(xr[],T21),sdr[])).
+
+35. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 2-proj-5-tuple the attacker may obtain sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]).
+attacker(sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[])).
+
+36. The attacker has some term r_1.
+attacker(r_1).
+
+37. By 36, the attacker may know r_1.
+By 24, the attacker may know mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today).
+By 35, the attacker may know sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]).
+By 15, the attacker may know pk(skI1[]).
+By 34, the attacker may know item_dob(okdate(xr[],T21),sdr[]).
+By 30, the attacker may know item_c(Hcom(sr[]),scr[]).
+By 5, the attacker may know s.
+By 2, the attacker may know c0.
+By 25, the attacker may know pk(skDr[]).
+By 22, the attacker may know sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]).
+By 16, the attacker may know set2(pk(skI1[]),pk(skI2[])).
+By 3, the attacker may know today.
+By 17, the attacker may know T21.
+By 21, the attacker may know Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+By 4, the attacker may know rpS.
+By 7, the attacker may know L2.
+By 6, the attacker may know Hnul(s,rpS,today,c0).
+Using the function zkp the attacker may obtain zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)).
+attacker(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0))).
+
+38. By 37, the attacker may know zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)).
+By 6, the attacker may know Hnul(s,rpS,today,c0).
+Using the function 2-tuple the attacker may obtain (zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)).
+attacker((zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0))).
+
+39. By 11, the attacker may know epk(eskV_1).
+By 21, the attacker may know Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+By 38, the attacker may know (zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)).
+By 1, the attacker may know r.
+Using the function seal the attacker may obtain seal(epk(eskV_1),Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)),r).
+attacker(seal(epk(eskV_1),Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)),r)).
+
+40. The message seal(epk(eskV_1),Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)),r) that the attacker may have by 39 may be received at input {25}.
+So event AcceptN(Hnul(s,rpS,today,c0)) may be executed at {29}.
+event(AcceptN(Hnul(s,rpS,today,c0))).
+
+41. By 40, event(AcceptN(Hnul(s,rpS,today,c0))).
+The goal is reached, represented in the following fact:
+event(AcceptN(Hnul(s,rpS,today,c0))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skR: skey creating skR_1 at {1}
+
+out(c, ~M) with ~M = pk(skR_1) at {2}
+
+new skI1: skey creating skI1_1 at {3}
+
+new skI2: skey creating skI2_1 at {4}
+
+out(c, (~M_1,~M_2)) with ~M_1 = pk(skI1_1), ~M_2 = pk(skI2_1) at {5}
+
+new skS: skey creating skS_2 at {7}
+
+out(c, ~M_3) with ~M_3 = pk(skS_2) at {8}
+
+out(c, ~M_4) with ~M_4 = sign(cert(rpS,oS,pk(skS_2)),skR_1) at {10}
+
+new xr: bitstring creating xr_1 at {11}
+
+new skDr: skey creating skDr_1 at {12}
+
+new sdr: salt creating sdr_1 at {13}
+
+new scr: salt creating scr_1 at {14}
+
+out(c, (mso(~M_5,~M_6,~M_7,~M_8),~M_9,item_dob(~M_10,~M_11),item_c(~M_12,~M_13),~M_14)) with ~M_5 = H(item_dob(okdate(xr_1,T21),sdr_1)), ~M_6 = H(item_c(Hcom(sr),scr_1)), ~M_7 = pk(skDr_1), ~M_8 = today, ~M_9 = sign(mso(H(item_dob(okdate(xr_1,T21),sdr_1)),H(item_c(Hcom(sr),scr_1)),pk(skDr_1),today),skI1_1), ~M_10 = okdate(xr_1,T21), ~M_11 = sdr_1, ~M_12 = Hcom(sr), ~M_13 = scr_1, ~M_14 = pk(skDr_1) at {18}
+
+new nV: nonce creating nV_2 at {21} in copy a
+
+new eskV: ekey creating eskV_2 at {22} in copy a
+
+out(c, (req(~M_15,~M_16,~M_17,~M_18,set2(~M_19,~M_20),~M_21,~M_22,~M_23),~M_24)) with ~M_15 = rpS, ~M_16 = T21, ~M_17 = today, ~M_18 = L2, ~M_19 = pk(skI1_1), ~M_20 = pk(skI2_1), ~M_21 = nV_2, ~M_22 = epk(eskV_2), ~M_23 = sign(cert(rpS,oS,pk(skS_2)),skR_1), ~M_24 = sign(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)),skS_2) at {24} in copy a
+
+in(c, Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4)))) with Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))) = Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)))) at {32} in copy a_1
+
+out(c, ~M_25) with ~M_25 = sign(DA(Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1))))),skDr_1) at {33} in copy a_1
+
+in(c, seal(~M_22,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),(zkp(a_2,mso(~M_5,~M_6,~M_7,today),~M_9,~M_1,item_dob(~M_10,~M_11),item_c(Hcom(sr),~M_13),a_3,c0,~M_7,~M_25,set2(~M_1,~M_2),today,T21,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),rpS,L2,Hnul(a_3,rpS,today,c0)),Hnul(a_3,rpS,today,c0)),a_4)) with seal(~M_22,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),(zkp(a_2,mso(~M_5,~M_6,~M_7,today),~M_9,~M_1,item_dob(~M_10,~M_11),item_c(Hcom(sr),~M_13),a_3,c0,~M_7,~M_25,set2(~M_1,~M_2),today,T21,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),rpS,L2,Hnul(a_3,rpS,today,c0)),Hnul(a_3,rpS,today,c0)),a_4) = seal(epk(eskV_2),Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)))),(zkp(a_2,mso(H(item_dob(okdate(xr_1,T21),sdr_1)),H(item_c(Hcom(sr),scr_1)),pk(skDr_1),today),sign(mso(H(item_dob(okdate(xr_1,T21),sdr_1)),H(item_c(Hcom(sr),scr_1)),pk(skDr_1),today),skI1_1),pk(skI1_1),item_dob(okdate(xr_1,T21),sdr_1),item_c(Hcom(sr),scr_1),a_3,c0,pk(skDr_1),sign(DA(Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1))))),skDr_1),set2(pk(skI1_1),pk(skI2_1)),today,T21,Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)))),rpS,L2,Hnul(a_3,rpS,today,c0)),Hnul(a_3,rpS,today,c0)),a_4) at {25} in copy a
+
+event AcceptN(Hnul(a_3,rpS,today,c0)) at {29} in copy a (goal)
+
+The event AcceptN(Hnul(a_3,rpS,today,c0)) is executed at {29} in copy a.
+A trace has been found.
+RESULT not event(AcceptN(N_1)) is false.
+-- Query event(AcceptN(N_1)) ==> N_1 = Hnul(sr[],rpS,today,c0) || N_1 = Hnul(sr[],rpS,today,c1) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 142 rules (62 with conclusion selected). Queue: 6 rules.
+Starting query event(AcceptN(N_1)) ==> N_1 = Hnul(sr[],rpS,today,c0) || N_1 = Hnul(sr[],rpS,today,c1)
+goal reachable: attacker(s) -> event(AcceptN(Hnul(s,rpS,today,c0)))
+
+Derivation:
+Abbreviations:
+eskV_1 = eskV[!1 = @sid]
+nV_1 = nV[!1 = @sid]
+
+1. The attacker has some term r.
+attacker(r).
+
+2. Using the function c0 the attacker may obtain c0.
+attacker(c0).
+
+3. Using the function today the attacker may obtain today.
+attacker(today).
+
+4. Using the function rpS the attacker may obtain rpS.
+attacker(rpS).
+
+5. We assume as hypothesis that
+attacker(s).
+
+6. By 5, the attacker may know s.
+By 4, the attacker may know rpS.
+By 3, the attacker may know today.
+By 2, the attacker may know c0.
+Using the function Hnul the attacker may obtain Hnul(s,rpS,today,c0).
+attacker(Hnul(s,rpS,today,c0)).
+
+7. Using the function L2 the attacker may obtain L2.
+attacker(L2).
+
+8. The message sign(cert(rpS,oS,pk(skS[])),skR[]) may be sent to the attacker at output {10}.
+attacker(sign(cert(rpS,oS,pk(skS[])),skR[])).
+
+9. The message (req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[])) may be sent to the attacker at output {24}.
+attacker((req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]))).
+
+10. By 9, the attacker may know (req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[])).
+Using the function 1-proj-2-tuple the attacker may obtain req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+attacker(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+
+11. By 10, the attacker may know req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+Using the function 7-proj-req the attacker may obtain epk(eskV_1).
+attacker(epk(eskV_1)).
+
+12. By 10, the attacker may know req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+Using the function 6-proj-req the attacker may obtain nV_1.
+attacker(nV_1).
+
+13. The message (pk(skI1[]),pk(skI2[])) may be sent to the attacker at output {5}.
+attacker((pk(skI1[]),pk(skI2[]))).
+
+14. By 13, the attacker may know (pk(skI1[]),pk(skI2[])).
+Using the function 2-proj-2-tuple the attacker may obtain pk(skI2[]).
+attacker(pk(skI2[])).
+
+15. By 13, the attacker may know (pk(skI1[]),pk(skI2[])).
+Using the function 1-proj-2-tuple the attacker may obtain pk(skI1[]).
+attacker(pk(skI1[])).
+
+16. By 15, the attacker may know pk(skI1[]).
+By 14, the attacker may know pk(skI2[]).
+Using the function set2 the attacker may obtain set2(pk(skI1[]),pk(skI2[])).
+attacker(set2(pk(skI1[]),pk(skI2[]))).
+
+17. Using the function T21 the attacker may obtain T21.
+attacker(T21).
+
+18. By 4, the attacker may know rpS.
+By 17, the attacker may know T21.
+By 3, the attacker may know today.
+By 7, the attacker may know L2.
+By 16, the attacker may know set2(pk(skI1[]),pk(skI2[])).
+By 12, the attacker may know nV_1.
+By 11, the attacker may know epk(eskV_1).
+By 8, the attacker may know sign(cert(rpS,oS,pk(skS[])),skR[]).
+Using the function req the attacker may obtain req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+attacker(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+
+19. By 18, the attacker may know req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])).
+Using the function H the attacker may obtain H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+attacker(H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+
+20. Using the function oS the attacker may obtain oS.
+attacker(oS).
+
+21. By 20, the attacker may know oS.
+By 4, the attacker may know rpS.
+By 12, the attacker may know nV_1.
+By 11, the attacker may know epk(eskV_1).
+By 19, the attacker may know H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))).
+Using the function Htr the attacker may obtain Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+attacker(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))).
+
+22. The message Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))) that the attacker may have by 21 may be received at input {32}.
+So the message sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]) may be sent to the attacker at output {33}.
+attacker(sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[])).
+
+23. The message (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])) may be sent to the attacker at output {18}.
+attacker((mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[]))).
+
+24. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 1-proj-5-tuple the attacker may obtain mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today).
+attacker(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today)).
+
+25. By 24, the attacker may know mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today).
+Using the function 3-proj-mso the attacker may obtain pk(skDr[]).
+attacker(pk(skDr[])).
+
+26. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 4-proj-5-tuple the attacker may obtain item_c(Hcom(sr[]),scr[]).
+attacker(item_c(Hcom(sr[]),scr[])).
+
+27. By 26, the attacker may know item_c(Hcom(sr[]),scr[]).
+Using the function 2-proj-item_c the attacker may obtain scr[].
+attacker(scr[]).
+
+28. The attacker initially knows sr[].
+attacker(sr[]).
+
+29. By 28, the attacker may know sr[].
+Using the function Hcom the attacker may obtain Hcom(sr[]).
+attacker(Hcom(sr[])).
+
+30. By 29, the attacker may know Hcom(sr[]).
+By 27, the attacker may know scr[].
+Using the function item_c the attacker may obtain item_c(Hcom(sr[]),scr[]).
+attacker(item_c(Hcom(sr[]),scr[])).
+
+31. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 3-proj-5-tuple the attacker may obtain item_dob(okdate(xr[],T21),sdr[]).
+attacker(item_dob(okdate(xr[],T21),sdr[])).
+
+32. By 31, the attacker may know item_dob(okdate(xr[],T21),sdr[]).
+Using the function 2-proj-item_dob the attacker may obtain sdr[].
+attacker(sdr[]).
+
+33. By 31, the attacker may know item_dob(okdate(xr[],T21),sdr[]).
+Using the function 1-proj-item_dob the attacker may obtain okdate(xr[],T21).
+attacker(okdate(xr[],T21)).
+
+34. By 33, the attacker may know okdate(xr[],T21).
+By 32, the attacker may know sdr[].
+Using the function item_dob the attacker may obtain item_dob(okdate(xr[],T21),sdr[]).
+attacker(item_dob(okdate(xr[],T21),sdr[])).
+
+35. By 23, the attacker may know (mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),pk(skDr[])).
+Using the function 2-proj-5-tuple the attacker may obtain sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]).
+attacker(sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[])).
+
+36. The attacker has some term r_1.
+attacker(r_1).
+
+37. By 36, the attacker may know r_1.
+By 24, the attacker may know mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today).
+By 35, the attacker may know sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]).
+By 15, the attacker may know pk(skI1[]).
+By 34, the attacker may know item_dob(okdate(xr[],T21),sdr[]).
+By 30, the attacker may know item_c(Hcom(sr[]),scr[]).
+By 5, the attacker may know s.
+By 2, the attacker may know c0.
+By 25, the attacker may know pk(skDr[]).
+By 22, the attacker may know sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]).
+By 16, the attacker may know set2(pk(skI1[]),pk(skI2[])).
+By 3, the attacker may know today.
+By 17, the attacker may know T21.
+By 21, the attacker may know Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+By 4, the attacker may know rpS.
+By 7, the attacker may know L2.
+By 6, the attacker may know Hnul(s,rpS,today,c0).
+Using the function zkp the attacker may obtain zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)).
+attacker(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0))).
+
+38. By 37, the attacker may know zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)).
+By 6, the attacker may know Hnul(s,rpS,today,c0).
+Using the function 2-tuple the attacker may obtain (zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)).
+attacker((zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0))).
+
+39. By 11, the attacker may know epk(eskV_1).
+By 21, the attacker may know Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))).
+By 38, the attacker may know (zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)).
+By 1, the attacker may know r.
+Using the function seal the attacker may obtain seal(epk(eskV_1),Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)),r).
+attacker(seal(epk(eskV_1),Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)),r)).
+
+40. The message seal(epk(eskV_1),Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_1,mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),sign(mso(H(item_dob(okdate(xr[],T21),sdr[])),H(item_c(Hcom(sr[]),scr[])),pk(skDr[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xr[],T21),sdr[]),item_c(Hcom(sr[]),scr[]),s,c0,pk(skDr[]),sign(DA(Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDr[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_1,epk(eskV_1),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_1,epk(eskV_1),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(s,rpS,today,c0)),Hnul(s,rpS,today,c0)),r) that the attacker may have by 39 may be received at input {25}.
+So event AcceptN(Hnul(s,rpS,today,c0)) may be executed at {29}.
+event(AcceptN(Hnul(s,rpS,today,c0))).
+
+41. By 40, event(AcceptN(Hnul(s,rpS,today,c0))).
+The goal is reached, represented in the following fact:
+event(AcceptN(Hnul(s,rpS,today,c0))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skR: skey creating skR_1 at {1}
+
+out(c, ~M) with ~M = pk(skR_1) at {2}
+
+new skI1: skey creating skI1_1 at {3}
+
+new skI2: skey creating skI2_1 at {4}
+
+out(c, (~M_1,~M_2)) with ~M_1 = pk(skI1_1), ~M_2 = pk(skI2_1) at {5}
+
+new skS: skey creating skS_2 at {7}
+
+out(c, ~M_3) with ~M_3 = pk(skS_2) at {8}
+
+out(c, ~M_4) with ~M_4 = sign(cert(rpS,oS,pk(skS_2)),skR_1) at {10}
+
+new xr: bitstring creating xr_1 at {11}
+
+new skDr: skey creating skDr_1 at {12}
+
+new sdr: salt creating sdr_1 at {13}
+
+new scr: salt creating scr_1 at {14}
+
+out(c, (mso(~M_5,~M_6,~M_7,~M_8),~M_9,item_dob(~M_10,~M_11),item_c(~M_12,~M_13),~M_14)) with ~M_5 = H(item_dob(okdate(xr_1,T21),sdr_1)), ~M_6 = H(item_c(Hcom(sr),scr_1)), ~M_7 = pk(skDr_1), ~M_8 = today, ~M_9 = sign(mso(H(item_dob(okdate(xr_1,T21),sdr_1)),H(item_c(Hcom(sr),scr_1)),pk(skDr_1),today),skI1_1), ~M_10 = okdate(xr_1,T21), ~M_11 = sdr_1, ~M_12 = Hcom(sr), ~M_13 = scr_1, ~M_14 = pk(skDr_1) at {18}
+
+new nV: nonce creating nV_2 at {21} in copy a
+
+new eskV: ekey creating eskV_2 at {22} in copy a
+
+out(c, (req(~M_15,~M_16,~M_17,~M_18,set2(~M_19,~M_20),~M_21,~M_22,~M_23),~M_24)) with ~M_15 = rpS, ~M_16 = T21, ~M_17 = today, ~M_18 = L2, ~M_19 = pk(skI1_1), ~M_20 = pk(skI2_1), ~M_21 = nV_2, ~M_22 = epk(eskV_2), ~M_23 = sign(cert(rpS,oS,pk(skS_2)),skR_1), ~M_24 = sign(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)),skS_2) at {24} in copy a
+
+in(c, Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4)))) with Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))) = Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)))) at {32} in copy a_1
+
+out(c, ~M_25) with ~M_25 = sign(DA(Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1))))),skDr_1) at {33} in copy a_1
+
+in(c, seal(~M_22,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),(zkp(a_2,mso(~M_5,~M_6,~M_7,today),~M_9,~M_1,item_dob(~M_10,~M_11),item_c(Hcom(sr),~M_13),a_3,c0,~M_7,~M_25,set2(~M_1,~M_2),today,T21,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),rpS,L2,Hnul(a_3,rpS,today,c0)),Hnul(a_3,rpS,today,c0)),a_4)) with seal(~M_22,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),(zkp(a_2,mso(~M_5,~M_6,~M_7,today),~M_9,~M_1,item_dob(~M_10,~M_11),item_c(Hcom(sr),~M_13),a_3,c0,~M_7,~M_25,set2(~M_1,~M_2),today,T21,Htr(oS,rpS,~M_21,~M_22,H(req(rpS,T21,today,L2,set2(~M_1,~M_2),~M_21,~M_22,~M_4))),rpS,L2,Hnul(a_3,rpS,today,c0)),Hnul(a_3,rpS,today,c0)),a_4) = seal(epk(eskV_2),Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)))),(zkp(a_2,mso(H(item_dob(okdate(xr_1,T21),sdr_1)),H(item_c(Hcom(sr),scr_1)),pk(skDr_1),today),sign(mso(H(item_dob(okdate(xr_1,T21),sdr_1)),H(item_c(Hcom(sr),scr_1)),pk(skDr_1),today),skI1_1),pk(skI1_1),item_dob(okdate(xr_1,T21),sdr_1),item_c(Hcom(sr),scr_1),a_3,c0,pk(skDr_1),sign(DA(Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1))))),skDr_1),set2(pk(skI1_1),pk(skI2_1)),today,T21,Htr(oS,rpS,nV_2,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_2,epk(eskV_2),sign(cert(rpS,oS,pk(skS_2)),skR_1)))),rpS,L2,Hnul(a_3,rpS,today,c0)),Hnul(a_3,rpS,today,c0)),a_4) at {25} in copy a
+
+event AcceptN(Hnul(a_3,rpS,today,c0)) at {29} in copy a (goal)
+
+The event AcceptN(Hnul(a_3,rpS,today,c0)) is executed at {29} in copy a.
+A trace has been found.
+RESULT event(AcceptN(N_1)) ==> N_1 = Hnul(sr[],rpS,today,c0) || N_1 = Hnul(sr[],rpS,today,c1) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not event(AcceptN(N_1)) is false.
+
+Query event(AcceptN(N_1)) ==> N_1 = Hnul(sr[],rpS,today,c0) || N_1 = Hnul(sr[],rpS,today,c1) is false.
+
+--------------------------------------------------------------
+

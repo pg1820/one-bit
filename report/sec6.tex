@@ -1,0 +1,86 @@
+\section{Security Analysis and Design Validation\label{sec:analysis}}
+
+\subsection{Why the requirements hold}
+\runin{Soundness, holder binding, session binding, bounded reuse (R1, R4, R5, R6).} Suppose the verifier accepts $(x,\pi,N)$. Knowledge soundness, in the standard sense~\cite{bonehshoup}, lets an extractor recover a witness $w$ that satisfies C1 to C6, except with the error bounded in~\cite{cascudo}. Three consequences follow. (a)~The $\ms{MSO}$ in $w$ carries a valid signature under a key in $\ms{IS}$. Either an honest issuer signed it, in which case the birth date is true by A1 and is on or before $T$ by C4, or the adversary has forged an ECDSA signature. (b)~$\sigma_D$ is a signature on $\ms{DA}(\tau)$ under the $\pk_D$ inside that $\ms{MSO}$. The matching private key exists only in the secure element and signs only after user verification (A2), and $\tau$ commits to the nonce, origin, verifier, HPKE key and request. So that device, with its user present, signed this session and no other, unless SHA-256 collides. (c)~$N$ is a function of $(s,\ms{rp},d,i)$ with $i<L$, and $s$ is fixed by the commitment $c_s$ inside the signed $\ms{MSO}$. One credential therefore has exactly $L$ valid nullifiers per verifier per day; the verifier records each, so it accepts at most~$L$.
+
+\runin{Zero knowledge and unlinkability (R2, R3).} The verifier's view is $(x,\pi,N)$. It chose or computed every component of $x$ except $N$. The proof is zero-knowledge in the random-oracle model, so it can be simulated from $x$ alone~\cite{cascudo}. $N$ is SHA-256 of an input holding 256 secret bits; in the same model it is indistinguishable from a random string and independent across verifiers, days and counters. Two presentations by one holder are therefore distributed like presentations by two holders, and the anonymity set is every holder of a valid credential under $\ms{IS}$ who meets the predicate. A colluding issuer adds nothing: it knows the $\ms{MSO}$, $\pk_D$ and $c_s$, none of which appears in the view, and it cannot test a nullifier without $s$.
+
+\runin{Accountability, availability, agility (R7 to R10).} The wallet answers only a signed request whose origin, threshold and limit match a logged registration, so over-asking fails before any proof exists. Verification needs only cached public data, so an issuer or registry outage of up to seven days stops nothing. Keys, circuits and policy are versioned log entries, so rotation, withdrawal and the post-quantum stages are operational changes.
+
+\subsection{What was checked, and what was not}
+\runin{Against the deployed statement.} C1, C3 and C5 are the statement that Google Wallet and the EU blueprint already use; it and its proof system have had a security review, a circuit review and an independent analysis~\cite{lfreviews,cascudo}. \sys{} isolates its additions in C2, C4 and C6, so this evidence carries over and new review has a small target.
+
+\runin{The date rule, exhaustively.} A short script, kept with the project files, compared the ten-byte rule $\ms{DOB}\le\ms{thr}(d,a)$ with calendar age for every birth date from 1900 to 2100, every verification date from 2000 to 2100 and all six thresholds: 16{,}249{,}454{,}760 cases, including the 126 verification dates on 28 or 29~February, with no mismatch.
+
+\runin{The protocol, machine-checked.} Steps P1 to P7 were modelled in ProVerif~2.05~\cite{proverif}; the 18 models and their logs are kept with the project files. The proof is an abstract function that verifies only on a witness satisfying C1 to C6; cryptography is ideal, the platform reports the true origin and the shop's page reaches the wallet over TLS. The attacker controls the network and every other page, and owns a registered verifier, a minor's credential, an expired one and the copied files of an adult's. ProVerif proves the seven properties on the left of Table~\ref{tab:pv}; the last two are equivalences, the first with all verifiers and issuers colluding. The right side is the control: with one check removed, the tool finds the attack that the check exists to stop, including the issuer-salt nullifier of the first draft. One result was unexpected: the origin is bound twice, and only dropping both the wallet's check and the origin inside $\tau$ opens the phishing relay. The model omits the circuit code, Bluetooth distance and the nullifier store, so ``at most $L$'' means at most $L$ distinct nullifiers.
+
+\begin{table}[!tb]
+\caption{Machine check with ProVerif~2.05 (18 models, 73~s in total). Left: proved for the full protocol. Right: controls, each with one check removed.}
+\label{tab:pv}
+\tablefont
+\begin{minipage}[t]{0.478\textwidth}
+\begin{tabularx}{\linewidth}{@{}Y L{1.0cm}@{}}
+\toprulec
+\thd{Proved for the full protocol} & \thd{Covers}\\
+\midrulec
+Birth date, seed and device key stay secret & R2\\ \rowrule
+A session opened by the attacker is never accepted & R1, R4\\ \rowrule
+An accepted session is the one the device consented to & R5\\ \rowrule
+No response is accepted twice & R5\\ \rowrule
+A rogue holder gets at most $L$ nullifiers a day per verifier & R6\\ \rowrule
+One holder twice cannot be told from two holders & R3\\ \rowrule
+Two candidate birth dates cannot be told apart & R2\\
+\botrulec
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\begin{tabularx}{\linewidth}{@{}L{3.05cm}Y@{}}
+\toprulec
+\thd{Check removed} & \thd{Attack found by the tool}\\
+\midrulec
+C1 or C2 & Forged or self-issued credential accepted\\ \rowrule
+C3 or C4 & Expired or minor's credential accepted\\ \rowrule
+C5 & Copied files accepted without the device\\ \rowrule
+C6 & Nullifier from another seed or counter\\ \rowrule
+Both origin checks & Phishing relay succeeds\\ \rowrule
+Fresh nonce and key & One response accepted twice\\ \rowrule
+Holder seed; hidden keys & Presentations are linked\\
+\botrulec
+\end{tabularx}
+\end{minipage}
+\end{table}
+
+\runin{Cost, measured where possible.} The deployed statement is published at 1.17~s to prove on a Pixel~6~Pro, 0.52~s to verify on one x86 core~\cite{frigo} and a proof of about 0.36~MB~\cite{lfv2}. Compiled in this project's workspace (a 2.1~GHz Xeon, one thread, median of 15 runs; logs in the project files), the same code at commit \code{1424f50}~\cite{lfv2} proves in 0.76~s and verifies in 0.40~s with a 0.36~MB proof. The published two-attribute circuit, which opens two items as \sys{} does, proves in 0.92~s, and one more SHA-256 block costs 10~ms. The issuer-hiding proof of concept~\cite{hiddenissuer} runs here too: 50 issuer keys add 328 wires to 223{,}876 and change neither the proof size nor, within noise, the proving time. The extended circuit was not built, so its cost is an estimate from these parts: the two-attribute circuit plus three hash blocks, 1.25 times the deployed statement, or about 1.5~s on that phone. The second-generation prover reports 42\% less~\cite{lfv2}. A verifier core handles two to seven checks per second; a million checks a day need 32~MB of nullifier storage.
+
+\subsection{Comparison with the deployed baselines}
+Table~\ref{tab:compare} sets \sys{} against the two presentation modes of the EU blueprint as specified in 2026~\cite{euav,ts13}.
+
+\begin{table}[!tb]
+\caption{\sys{} against the plain mdoc fallback and the zero-knowledge mode of the EU Age Verification Blueprint.}
+\label{tab:compare}
+\tablefont
+\begin{tabularx}{\textwidth}{@{}L{4.6cm}L{3.5cm}L{3.75cm}Y@{}}
+\toprulec
+\thd{Property} & \thd{Plain mdoc (EU fallback)} & \thd{EU zero-knowledge mode} & \thd{\sys{}}\\
+\midrulec
+Birth date withheld & \yes{} Boolean attribute & \yes{} Boolean attribute & \yes{} hidden date (C4)\\ \rowrule
+Unlinkable across verifiers & Single-use attestations only & \yes & \yes\\ \rowrule
+Unlinkable if issuer and verifier collude & \no & \yes & \yes\\ \rowrule
+Issuer hidden & \no & \no{} issuer key is a public input & \yes{} one of $n$ (C2)\\ \rowrule
+Any threshold, any day, one credential & \no{} fixed at enrolment & \no{} reissue at the threshold & \yes\\ \rowrule
+Bound on reuse & Single-use, batches of 30 & None: attestations are reusable & $L$ per verifier per day (C6)\\ \rowrule
+Verifier must be registered & \no & \no & \yes{} with permitted thresholds\\ \rowrule
+Change required of issuers & None & None & One extra data item\\ \rowrule
+Governance of the circuit & Not applicable & Not defined & Hash in a public log\\
+\botrulec
+\end{tabularx}
+\end{table}
+
+\subsection{Residual risks and limits}
+\begin{itemize}
+\item \textbf{The adult in the room.} A willing adult next to a minor defeats every age check, and a holder who roots their own phone can automate it. \sys{} limits only how far either scales.
+\item \textbf{The birthday leak.} A threshold predicate is revealing at the boundary: a logged-in user who fails one day and passes the next has disclosed a birthday. No proof system removes that.
+\item \textbf{Issuer cooperation.} The rate limit needs one extra item in the credential; without it only R6 is lost.
+\item \textbf{A young proof system.} It rests on the random-oracle model and has been public for under two years; two circuit flaws were found in 2025~\cite{lfreviews}, and Fiat--Shamir attacks are an active research front~\cite{krs}.
+\item \textbf{Quantum forgery.} Until issuers sign with ML-DSA, a quantum attacker could forge credentials. Past proofs stay private, because their privacy does not rest on ECDSA.
+\end{itemize}

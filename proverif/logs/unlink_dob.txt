@@ -1,0 +1,145 @@
+Biprocess 0 (that is, the initial process):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (pk(skI1),pk(skI2)));
+{6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+{7}new skA: skey;
+{8}out(c, skA);
+{9}out(c, sign(cert(rpA,oA,pk(skA)),skR));
+{10}new xa: bitstring;
+{11}new xb: bitstring;
+{12}new s1: seed;
+{13}new skD1: skey;
+{14}new sd1: salt;
+{15}new sc1: salt;
+{16}let idob1: bitstring = item_dob(okdate(choice[xa,xb],T21),sd1) in
+{17}let ic1: bitstring = item_c(Hcom(s1),sc1) in
+{18}let MSO1: bitstring = mso(H(idob1),H(ic1),pk(skD1),today) in
+{19}let sigI1: bitstring = sign(MSO1,skI1) in
+{20}out(c, (xa,xb));
+(
+    {21}in(c, (o: origin,rho: bitstring,sigrho: bitstring));
+    {22}let pkR: pkey = pk(skR) in
+    {23}let pkI: pkey = pk(skI1) in
+    {24}let s: seed = s1 in
+    {25}let sc: salt = sc1 in
+    {26}let skD: skey = skD1 in
+    {27}let ctr: counter = c0 in
+    {28}let req(rp: rpid,t: thr,d: date,lim: limit,is: iset,nV: nonce,eV: epkey,crt: bitstring) = rho in
+    {29}let cert(=rp,=o,vkV: pkey) = checksign(crt,pkR) in
+    {30}let rho2: bitstring = checksign(sigrho,vkV) in
+    {31}if (rho2 = rho) then
+    {32}if ((t = T21) && ((d = today) && ((lim = L2) && (is = IS)))) then
+    {33}let tau: bitstring = Htr(o,rp,nV,eV,H(rho)) in
+    {34}let sigD: bitstring = sign(DA(tau),skD) in
+    {35}let N: bitstring = Hnul(s,rp,d,ctr) in
+    {36}new r: bitstring;
+    {37}let pi: zkproof = zkp(r,MSO1,sigI1,pkI,idob1,ic1,s,ctr,pk(skD),sigD,is,d,t,tau,rp,lim,N) in
+    {38}new rs: bitstring;
+    {39}out(c, seal(eV,tau,(pi,N),rs))
+) | (
+    {40}in(c, (o_1: origin,rho_1: bitstring,sigrho_1: bitstring));
+    {41}let pkR_1: pkey = pk(skR) in
+    {42}let pkI_1: pkey = pk(skI1) in
+    {43}let s_1: seed = s1 in
+    {44}let sc_1: salt = sc1 in
+    {45}let skD_1: skey = skD1 in
+    {46}let ctr_1: counter = c1 in
+    {47}let req(rp_1: rpid,t_1: thr,d_1: date,lim_1: limit,is_1: iset,nV_1: nonce,eV_1: epkey,crt_1: bitstring) = rho_1 in
+    {48}let cert(=rp_1,=o_1,vkV_1: pkey) = checksign(crt_1,pkR_1) in
+    {49}let rho2_1: bitstring = checksign(sigrho_1,vkV_1) in
+    {50}if (rho2_1 = rho_1) then
+    {51}if ((t_1 = T21) && ((d_1 = today) && ((lim_1 = L2) && (is_1 = IS)))) then
+    {52}let tau_1: bitstring = Htr(o_1,rp_1,nV_1,eV_1,H(rho_1)) in
+    {53}let sigD_1: bitstring = sign(DA(tau_1),skD_1) in
+    {54}let N_1: bitstring = Hnul(s_1,rp_1,d_1,ctr_1) in
+    {55}new r_1: bitstring;
+    {56}let pi_1: zkproof = zkp(r_1,MSO1,sigI1,pkI_1,idob1,ic1,s_1,ctr_1,pk(skD_1),sigD_1,is_1,d_1,t_1,tau_1,rp_1,lim_1,N_1) in
+    {57}new rs_1: bitstring;
+    {58}out(c, seal(eV_1,tau_1,(pi_1,N_1),rs_1))
+)
+
+-- Observational equivalence in biprocess 1 (that is, biprocess 0, with let moved downwards):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (pk(skI1),pk(skI2)));
+{7}new skA: skey;
+{8}out(c, skA);
+{9}out(c, sign(cert(rpA,oA,pk(skA)),skR));
+{10}new xa: bitstring;
+{11}new xb: bitstring;
+{12}new s1: seed;
+{13}new skD1: skey;
+{14}new sd1: salt;
+{15}new sc1: salt;
+{20}out(c, (xa,xb));
+{17}let ic1: bitstring = item_c(Hcom(s1),sc1) in
+{16}let idob1: bitstring = item_dob(okdate(choice[xa,xb],T21),sd1) in
+{18}let MSO1: bitstring = mso(H(idob1),H(ic1),pk(skD1),today) in
+{19}let sigI1: bitstring = sign(MSO1,skI1) in
+{6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+(
+    {21}in(c, (o: origin,rho: bitstring,sigrho: bitstring));
+    {28}let req(rp: rpid,t: thr,d: date,lim: limit,is: iset,nV: nonce,eV: epkey,crt: bitstring) = rho in
+    {22}let pkR: pkey = pk(skR) in
+    {29}let cert(=rp,=o,vkV: pkey) = checksign(crt,pkR) in
+    {30}let rho2: bitstring = checksign(sigrho,vkV) in
+    {31}if (rho2 = rho) then
+    {32}if ((t = T21) && ((d = today) && ((lim = L2) && (is = IS)))) then
+    {36}new r: bitstring;
+    {38}new rs: bitstring;
+    {27}let ctr: counter = c0 in
+    {24}let s: seed = s1 in
+    {35}let N: bitstring = Hnul(s,rp,d,ctr) in
+    {33}let tau: bitstring = Htr(o,rp,nV,eV,H(rho)) in
+    {26}let skD: skey = skD1 in
+    {34}let sigD: bitstring = sign(DA(tau),skD) in
+    {23}let pkI: pkey = pk(skI1) in
+    {37}let pi: zkproof = zkp(r,MSO1,sigI1,pkI,idob1,ic1,s,ctr,pk(skD),sigD,is,d,t,tau,rp,lim,N) in
+    {39}out(c, seal(eV,tau,(pi,N),rs))
+) | (
+    {40}in(c, (o_1: origin,rho_1: bitstring,sigrho_1: bitstring));
+    {47}let req(rp_1: rpid,t_1: thr,d_1: date,lim_1: limit,is_1: iset,nV_1: nonce,eV_1: epkey,crt_1: bitstring) = rho_1 in
+    {41}let pkR_1: pkey = pk(skR) in
+    {48}let cert(=rp_1,=o_1,vkV_1: pkey) = checksign(crt_1,pkR_1) in
+    {49}let rho2_1: bitstring = checksign(sigrho_1,vkV_1) in
+    {50}if (rho2_1 = rho_1) then
+    {51}if ((t_1 = T21) && ((d_1 = today) && ((lim_1 = L2) && (is_1 = IS)))) then
+    {55}new r_1: bitstring;
+    {57}new rs_1: bitstring;
+    {46}let ctr_1: counter = c1 in
+    {43}let s_1: seed = s1 in
+    {54}let N_1: bitstring = Hnul(s_1,rp_1,d_1,ctr_1) in
+    {52}let tau_1: bitstring = Htr(o_1,rp_1,nV_1,eV_1,H(rho_1)) in
+    {45}let skD_1: skey = skD1 in
+    {53}let sigD_1: bitstring = sign(DA(tau_1),skD_1) in
+    {42}let pkI_1: pkey = pk(skI1) in
+    {56}let pi_1: zkproof = zkp(r_1,MSO1,sigI1,pkI_1,idob1,ic1,s_1,ctr_1,pk(skD_1),sigD_1,is_1,d_1,t_1,tau_1,rp_1,lim_1,N_1) in
+    {58}out(c, seal(eV_1,tau_1,(pi_1,N_1),rs_1))
+)
+
+Translating the process into Horn clauses...
+Termination warning: v ≠ v_1 && attacker2(v_2,v) && attacker2(v_2,v_1) -> bad
+Selecting 0
+Termination warning: v ≠ v_1 && attacker2(v,v_2) && attacker2(v_1,v_2) -> bad
+Selecting 0
+Completing...
+Termination warning: v ≠ v_1 && attacker2(v_2,v) && attacker2(v_2,v_1) -> bad
+Selecting 0
+Termination warning: v ≠ v_1 && attacker2(v,v_2) && attacker2(v_1,v_2) -> bad
+Selecting 0
+200 rules inserted. Base: 199 rules (53 with conclusion selected). Queue: 26 rules.
+400 rules inserted. Base: 360 rules (59 with conclusion selected). Queue: 4 rules.
+RESULT Observational equivalence is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Observational equivalence is true.
+
+--------------------------------------------------------------
+

@@ -1,0 +1,541 @@
+Process 0 (that is, the initial process):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (pk(skI1),pk(skI2)));
+{6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+{7}new skS: skey;
+{8}out(c, pk(skS));
+{9}let crtS: bitstring = sign(cert(rpS,oS,pk(skS)),skR) in
+{10}out(c, crtS);
+{11}new skA: skey;
+{12}out(c, skA);
+{13}out(c, sign(cert(rpA,oA,pk(skA)),skR));
+{14}new sdh: salt;
+{15}new sch: salt;
+{16}let idobh: bitstring = item_dob(okdate(xh,T21),sdh) in
+{17}let ich: bitstring = item_c(Hcom(sh),sch) in
+{18}let MSOh: bitstring = mso(H(idobh),H(ich),pk(skDh),today) in
+{19}let sigIh: bitstring = sign(MSOh,skI1) in
+{20}new xm: bitstring;
+{21}new sm: seed;
+{22}new skDm: skey;
+{23}new sdm: salt;
+{24}new scm: salt;
+{25}let idobm: bitstring = item_dob(latedate(xm),sdm) in
+{26}let icm: bitstring = item_c(Hcom(sm),scm) in
+{27}let MSOm: bitstring = mso(H(idobm),H(icm),pk(skDm),today) in
+{28}out(c, (MSOm,sign(MSOm,skI1),idobm,icm,sm,skDm));
+{29}new xe: bitstring;
+{30}new se: seed;
+{31}new skDe: skey;
+{32}new sde: salt;
+{33}new sce: salt;
+{34}let idobe: bitstring = item_dob(okdate(xe,T21),sde) in
+{35}let ice: bitstring = item_c(Hcom(se),sce) in
+{36}let MSOe: bitstring = mso(H(idobe),H(ice),pk(skDe),yesterday) in
+{37}out(c, (MSOe,sign(MSOe,skI1),idobe,ice,se,skDe));
+{38}new x2: bitstring;
+{39}new s2: seed;
+{40}new skD2: skey;
+{41}new sd2: salt;
+{42}new sc2: salt;
+{43}let idob2: bitstring = item_dob(okdate(x2,T21),sd2) in
+{44}let ic2: bitstring = item_c(Hcom(s2),sc2) in
+{45}let MSO2: bitstring = mso(H(idob2),H(ic2),pk(skD2),today) in
+{46}out(c, (MSO2,sign(MSO2,skI2),idob2,ic2,s2));
+(
+    {47}!
+    {48}let skS_1: skey = skS in
+    {49}new nV: nonce;
+    {50}new eskV: ekey;
+    {51}let rho: bitstring = req(rpS,T21,today,L2,IS,nV,epk(eskV),crtS) in
+    {52}let sigrho: bitstring = sign(rho,skS_1) in
+    {53}out(c, (rho,sigrho));
+    {54}out(page, (rho,sigrho));
+    {55}in(c, resp: bitstring);
+    {56}let tau: bitstring = Htr(oS,rpS,nV,epk(eskV),H(rho)) in
+    {57}let (pi: zkproof,N: bitstring) = open(eskV,tau,resp) in
+    {58}if (verify(pi,IS,today,T21,tau,rpS,L2,N) = true) then
+    {59}event AcceptHonest(oS,rpS,nV,epk(eskV),H(rho),N)
+) | (
+    {60}!
+    {61}let skS_2: skey = skS in
+    {62}new nV_1: nonce;
+    {63}new eskV_1: ekey;
+    {64}let rho_1: bitstring = req(rpS,T21,today,L2,IS,nV_1,epk(eskV_1),crtS) in
+    {65}let sigrho_1: bitstring = sign(rho_1,skS_2) in
+    {66}out(c, (rho_1,sigrho_1));
+    {67}in(c, resp_1: bitstring);
+    {68}let tau_1: bitstring = Htr(oS,rpS,nV_1,epk(eskV_1),H(rho_1)) in
+    {69}let (pi_1: zkproof,N_1: bitstring) = open(eskV_1,tau_1,resp_1) in
+    {70}if (verify(pi_1,IS,today,T21,tau_1,rpS,L2,N_1) = true) then
+    {71}event AcceptAttacker(oS,rpS,nV_1,epk(eskV_1),H(rho_1),N_1)
+) | (
+    {72}!
+    {73}let pkR: pkey = pk(skR) in
+    {74}let pkI: pkey = pk(skI1) in
+    {75}let s: seed = sh in
+    {76}let sc: salt = sch in
+    {77}let skD: skey = skDh in
+    {78}let ctr: counter = c0 in
+    {79}in(page, (rho_2: bitstring,sigrho_2: bitstring));
+    {80}let o: origin = oS in
+    {81}let req(rp: rpid,t: thr,d: date,lim: limit,is: iset,nV_2: nonce,eV: epkey,crt: bitstring) = rho_2 in
+    {82}let cert(=rp,oreg: origin,vkV: pkey) = checksign(crt,pkR) in
+    {83}let rho2: bitstring = checksign(sigrho_2,vkV) in
+    {84}if (rho2 = rho_2) then
+    {85}if ((t = T21) && ((d = today) && ((lim = L2) && (is = IS)))) then
+    {86}let tau_2: bitstring = Htr(o,rp,nV_2,eV,H(rho_2)) in
+    {87}event HolderConsents(pk(skD),o,rp,nV_2,eV,H(rho_2));
+    {88}let sigD: bitstring = sign(DA(tau_2),skD) in
+    {89}let N_2: bitstring = Hnul(s,rp,d,ctr) in
+    {90}new r: bitstring;
+    {91}let pi_2: zkproof = zkp(r,MSOh,sigIh,pkI,idobh,ich,s,ctr,pk(skD),sigD,is,d,t,tau_2,rp,lim,N_2) in
+    {92}new rs: bitstring;
+    {93}out(c, seal(eV,tau_2,(pi_2,N_2),rs))
+) | (
+    {94}!
+    {95}let pkR_1: pkey = pk(skR) in
+    {96}let pkI_1: pkey = pk(skI1) in
+    {97}let s_1: seed = sh in
+    {98}let sc_1: salt = sch in
+    {99}let skD_1: skey = skDh in
+    {100}let ctr_1: counter = c1 in
+    {101}in(page, (rho_3: bitstring,sigrho_3: bitstring));
+    {102}let o_1: origin = oS in
+    {103}let req(rp_1: rpid,t_1: thr,d_1: date,lim_1: limit,is_1: iset,nV_3: nonce,eV_1: epkey,crt_1: bitstring) = rho_3 in
+    {104}let cert(=rp_1,oreg_1: origin,vkV_1: pkey) = checksign(crt_1,pkR_1) in
+    {105}let rho2_1: bitstring = checksign(sigrho_3,vkV_1) in
+    {106}if (rho2_1 = rho_3) then
+    {107}if ((t_1 = T21) && ((d_1 = today) && ((lim_1 = L2) && (is_1 = IS)))) then
+    {108}let tau_3: bitstring = Htr(o_1,rp_1,nV_3,eV_1,H(rho_3)) in
+    {109}event HolderConsents(pk(skD_1),o_1,rp_1,nV_3,eV_1,H(rho_3));
+    {110}let sigD_1: bitstring = sign(DA(tau_3),skD_1) in
+    {111}let N_3: bitstring = Hnul(s_1,rp_1,d_1,ctr_1) in
+    {112}new r_1: bitstring;
+    {113}let pi_3: zkproof = zkp(r_1,MSOh,sigIh,pkI_1,idobh,ich,s_1,ctr_1,pk(skD_1),sigD_1,is_1,d_1,t_1,tau_3,rp_1,lim_1,N_3) in
+    {114}new rs_1: bitstring;
+    {115}out(c, seal(eV_1,tau_3,(pi_3,N_3),rs_1))
+) | (
+    {116}!
+    {117}let pkR_2: pkey = pk(skR) in
+    {118}let pkI_2: pkey = pk(skI1) in
+    {119}let s_2: seed = sh in
+    {120}let sc_2: salt = sch in
+    {121}let skD_2: skey = skDh in
+    {122}let ctr_2: counter = c0 in
+    {123}in(c, (o_2: origin,rho_4: bitstring,sigrho_4: bitstring));
+    {124}if (o_2 ≠ oS) then
+    {125}let req(rp_2: rpid,t_2: thr,d_2: date,lim_2: limit,is_2: iset,nV_4: nonce,eV_2: epkey,crt_2: bitstring) = rho_4 in
+    {126}let cert(=rp_2,oreg_2: origin,vkV_2: pkey) = checksign(crt_2,pkR_2) in
+    {127}let rho2_2: bitstring = checksign(sigrho_4,vkV_2) in
+    {128}if (rho2_2 = rho_4) then
+    {129}if ((t_2 = T21) && ((d_2 = today) && ((lim_2 = L2) && (is_2 = IS)))) then
+    {130}let tau_4: bitstring = Htr(o_2,rp_2,nV_4,eV_2,H(rho_4)) in
+    {131}event HolderConsents(pk(skD_2),o_2,rp_2,nV_4,eV_2,H(rho_4));
+    {132}let sigD_2: bitstring = sign(DA(tau_4),skD_2) in
+    {133}let N_4: bitstring = Hnul(s_2,rp_2,d_2,ctr_2) in
+    {134}new r_2: bitstring;
+    {135}let pi_4: zkproof = zkp(r_2,MSOh,sigIh,pkI_2,idobh,ich,s_2,ctr_2,pk(skD_2),sigD_2,is_2,d_2,t_2,tau_4,rp_2,lim_2,N_4) in
+    {136}new rs_2: bitstring;
+    {137}out(c, seal(eV_2,tau_4,(pi_4,N_4),rs_2))
+) | (
+    {138}!
+    {139}let pkR_3: pkey = pk(skR) in
+    {140}let pkI_3: pkey = pk(skI1) in
+    {141}let s_3: seed = sh in
+    {142}let sc_3: salt = sch in
+    {143}let skD_3: skey = skDh in
+    {144}let ctr_3: counter = c1 in
+    {145}in(c, (o_3: origin,rho_5: bitstring,sigrho_5: bitstring));
+    {146}if (o_3 ≠ oS) then
+    {147}let req(rp_3: rpid,t_3: thr,d_3: date,lim_3: limit,is_3: iset,nV_5: nonce,eV_3: epkey,crt_3: bitstring) = rho_5 in
+    {148}let cert(=rp_3,oreg_3: origin,vkV_3: pkey) = checksign(crt_3,pkR_3) in
+    {149}let rho2_3: bitstring = checksign(sigrho_5,vkV_3) in
+    {150}if (rho2_3 = rho_5) then
+    {151}if ((t_3 = T21) && ((d_3 = today) && ((lim_3 = L2) && (is_3 = IS)))) then
+    {152}let tau_5: bitstring = Htr(o_3,rp_3,nV_5,eV_3,H(rho_5)) in
+    {153}event HolderConsents(pk(skD_3),o_3,rp_3,nV_5,eV_3,H(rho_5));
+    {154}let sigD_3: bitstring = sign(DA(tau_5),skD_3) in
+    {155}let N_5: bitstring = Hnul(s_3,rp_3,d_3,ctr_3) in
+    {156}new r_3: bitstring;
+    {157}let pi_5: zkproof = zkp(r_3,MSOh,sigIh,pkI_3,idobh,ich,s_3,ctr_3,pk(skD_3),sigD_3,is_3,d_3,t_3,tau_5,rp_3,lim_3,N_5) in
+    {158}new rs_3: bitstring;
+    {159}out(c, seal(eV_3,tau_5,(pi_5,N_5),rs_3))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new skR: skey;
+{2}out(c, pk(skR));
+{3}new skI1: skey;
+{4}new skI2: skey;
+{5}out(c, (pk(skI1),pk(skI2)));
+{7}new skS: skey;
+{8}out(c, pk(skS));
+{9}let crtS: bitstring = sign(cert(rpS,oS,pk(skS)),skR) in
+{10}out(c, crtS);
+{11}new skA: skey;
+{12}out(c, skA);
+{13}out(c, sign(cert(rpA,oA,pk(skA)),skR));
+{14}new sdh: salt;
+{15}new sch: salt;
+{20}new xm: bitstring;
+{21}new sm: seed;
+{22}new skDm: skey;
+{23}new sdm: salt;
+{24}new scm: salt;
+{26}let icm: bitstring = item_c(Hcom(sm),scm) in
+{25}let idobm: bitstring = item_dob(latedate(xm),sdm) in
+{27}let MSOm: bitstring = mso(H(idobm),H(icm),pk(skDm),today) in
+{28}out(c, (MSOm,sign(MSOm,skI1),idobm,icm,sm,skDm));
+{29}new xe: bitstring;
+{30}new se: seed;
+{31}new skDe: skey;
+{32}new sde: salt;
+{33}new sce: salt;
+{35}let ice: bitstring = item_c(Hcom(se),sce) in
+{34}let idobe: bitstring = item_dob(okdate(xe,T21),sde) in
+{36}let MSOe: bitstring = mso(H(idobe),H(ice),pk(skDe),yesterday) in
+{37}out(c, (MSOe,sign(MSOe,skI1),idobe,ice,se,skDe));
+{38}new x2: bitstring;
+{39}new s2: seed;
+{40}new skD2: skey;
+{41}new sd2: salt;
+{42}new sc2: salt;
+{44}let ic2: bitstring = item_c(Hcom(s2),sc2) in
+{43}let idob2: bitstring = item_dob(okdate(x2,T21),sd2) in
+{45}let MSO2: bitstring = mso(H(idob2),H(ic2),pk(skD2),today) in
+{46}out(c, (MSO2,sign(MSO2,skI2),idob2,ic2,s2));
+{6}let IS: iset = set2(pk(skI1),pk(skI2)) in
+(
+    {47}!
+    {49}new nV: nonce;
+    {50}new eskV: ekey;
+    {51}let rho: bitstring = req(rpS,T21,today,L2,IS,nV,epk(eskV),crtS) in
+    {48}let skS_1: skey = skS in
+    {52}let sigrho: bitstring = sign(rho,skS_1) in
+    {53}out(c, (rho,sigrho));
+    {54}out(page, (rho,sigrho));
+    {55}in(c, resp: bitstring);
+    {56}let tau: bitstring = Htr(oS,rpS,nV,epk(eskV),H(rho)) in
+    {57}let (pi: zkproof,N: bitstring) = open(eskV,tau,resp) in
+    {58}if (verify(pi,IS,today,T21,tau,rpS,L2,N) = true) then
+    {59}event AcceptHonest(oS,rpS,nV,epk(eskV),H(rho),N)
+) | (
+    {60}!
+    {62}new nV_1: nonce;
+    {63}new eskV_1: ekey;
+    {64}let rho_1: bitstring = req(rpS,T21,today,L2,IS,nV_1,epk(eskV_1),crtS) in
+    {61}let skS_2: skey = skS in
+    {65}let sigrho_1: bitstring = sign(rho_1,skS_2) in
+    {66}out(c, (rho_1,sigrho_1));
+    {67}in(c, resp_1: bitstring);
+    {68}let tau_1: bitstring = Htr(oS,rpS,nV_1,epk(eskV_1),H(rho_1)) in
+    {69}let (pi_1: zkproof,N_1: bitstring) = open(eskV_1,tau_1,resp_1) in
+    {70}if (verify(pi_1,IS,today,T21,tau_1,rpS,L2,N_1) = true) then
+    {71}event AcceptAttacker(oS,rpS,nV_1,epk(eskV_1),H(rho_1),N_1)
+) | (
+    {17}let ich: bitstring = item_c(Hcom(sh),sch) in
+    {16}let idobh: bitstring = item_dob(okdate(xh,T21),sdh) in
+    {18}let MSOh: bitstring = mso(H(idobh),H(ich),pk(skDh),today) in
+    {19}let sigIh: bitstring = sign(MSOh,skI1) in
+    (
+        {72}!
+        {79}in(page, (rho_2: bitstring,sigrho_2: bitstring));
+        {81}let req(rp: rpid,t: thr,d: date,lim: limit,is: iset,nV_2: nonce,eV: epkey,crt: bitstring) = rho_2 in
+        {73}let pkR: pkey = pk(skR) in
+        {82}let cert(=rp,oreg: origin,vkV: pkey) = checksign(crt,pkR) in
+        {83}let rho2: bitstring = checksign(sigrho_2,vkV) in
+        {84}if (rho2 = rho_2) then
+        {85}if ((t = T21) && ((d = today) && ((lim = L2) && (is = IS)))) then
+        {80}let o: origin = oS in
+        {77}let skD: skey = skDh in
+        {87}event HolderConsents(pk(skD),o,rp,nV_2,eV,H(rho_2));
+        {90}new r: bitstring;
+        {92}new rs: bitstring;
+        {78}let ctr: counter = c0 in
+        {75}let s: seed = sh in
+        {89}let N_2: bitstring = Hnul(s,rp,d,ctr) in
+        {86}let tau_2: bitstring = Htr(o,rp,nV_2,eV,H(rho_2)) in
+        {88}let sigD: bitstring = sign(DA(tau_2),skD) in
+        {74}let pkI: pkey = pk(skI1) in
+        {91}let pi_2: zkproof = zkp(r,MSOh,sigIh,pkI,idobh,ich,s,ctr,pk(skD),sigD,is,d,t,tau_2,rp,lim,N_2) in
+        {93}out(c, seal(eV,tau_2,(pi_2,N_2),rs))
+    ) | (
+        {94}!
+        {101}in(page, (rho_3: bitstring,sigrho_3: bitstring));
+        {103}let req(rp_1: rpid,t_1: thr,d_1: date,lim_1: limit,is_1: iset,nV_3: nonce,eV_1: epkey,crt_1: bitstring) = rho_3 in
+        {95}let pkR_1: pkey = pk(skR) in
+        {104}let cert(=rp_1,oreg_1: origin,vkV_1: pkey) = checksign(crt_1,pkR_1) in
+        {105}let rho2_1: bitstring = checksign(sigrho_3,vkV_1) in
+        {106}if (rho2_1 = rho_3) then
+        {107}if ((t_1 = T21) && ((d_1 = today) && ((lim_1 = L2) && (is_1 = IS)))) then
+        {102}let o_1: origin = oS in
+        {99}let skD_1: skey = skDh in
+        {109}event HolderConsents(pk(skD_1),o_1,rp_1,nV_3,eV_1,H(rho_3));
+        {112}new r_1: bitstring;
+        {114}new rs_1: bitstring;
+        {100}let ctr_1: counter = c1 in
+        {97}let s_1: seed = sh in
+        {111}let N_3: bitstring = Hnul(s_1,rp_1,d_1,ctr_1) in
+        {108}let tau_3: bitstring = Htr(o_1,rp_1,nV_3,eV_1,H(rho_3)) in
+        {110}let sigD_1: bitstring = sign(DA(tau_3),skD_1) in
+        {96}let pkI_1: pkey = pk(skI1) in
+        {113}let pi_3: zkproof = zkp(r_1,MSOh,sigIh,pkI_1,idobh,ich,s_1,ctr_1,pk(skD_1),sigD_1,is_1,d_1,t_1,tau_3,rp_1,lim_1,N_3) in
+        {115}out(c, seal(eV_1,tau_3,(pi_3,N_3),rs_1))
+    ) | (
+        {116}!
+        {123}in(c, (o_2: origin,rho_4: bitstring,sigrho_4: bitstring));
+        {124}if (o_2 ≠ oS) then
+        {125}let req(rp_2: rpid,t_2: thr,d_2: date,lim_2: limit,is_2: iset,nV_4: nonce,eV_2: epkey,crt_2: bitstring) = rho_4 in
+        {117}let pkR_2: pkey = pk(skR) in
+        {126}let cert(=rp_2,oreg_2: origin,vkV_2: pkey) = checksign(crt_2,pkR_2) in
+        {127}let rho2_2: bitstring = checksign(sigrho_4,vkV_2) in
+        {128}if (rho2_2 = rho_4) then
+        {129}if ((t_2 = T21) && ((d_2 = today) && ((lim_2 = L2) && (is_2 = IS)))) then
+        {121}let skD_2: skey = skDh in
+        {131}event HolderConsents(pk(skD_2),o_2,rp_2,nV_4,eV_2,H(rho_4));
+        {134}new r_2: bitstring;
+        {136}new rs_2: bitstring;
+        {122}let ctr_2: counter = c0 in
+        {119}let s_2: seed = sh in
+        {133}let N_4: bitstring = Hnul(s_2,rp_2,d_2,ctr_2) in
+        {130}let tau_4: bitstring = Htr(o_2,rp_2,nV_4,eV_2,H(rho_4)) in
+        {132}let sigD_2: bitstring = sign(DA(tau_4),skD_2) in
+        {118}let pkI_2: pkey = pk(skI1) in
+        {135}let pi_4: zkproof = zkp(r_2,MSOh,sigIh,pkI_2,idobh,ich,s_2,ctr_2,pk(skD_2),sigD_2,is_2,d_2,t_2,tau_4,rp_2,lim_2,N_4) in
+        {137}out(c, seal(eV_2,tau_4,(pi_4,N_4),rs_2))
+    ) | (
+        {138}!
+        {145}in(c, (o_3: origin,rho_5: bitstring,sigrho_5: bitstring));
+        {146}if (o_3 ≠ oS) then
+        {147}let req(rp_3: rpid,t_3: thr,d_3: date,lim_3: limit,is_3: iset,nV_5: nonce,eV_3: epkey,crt_3: bitstring) = rho_5 in
+        {139}let pkR_3: pkey = pk(skR) in
+        {148}let cert(=rp_3,oreg_3: origin,vkV_3: pkey) = checksign(crt_3,pkR_3) in
+        {149}let rho2_3: bitstring = checksign(sigrho_5,vkV_3) in
+        {150}if (rho2_3 = rho_5) then
+        {151}if ((t_3 = T21) && ((d_3 = today) && ((lim_3 = L2) && (is_3 = IS)))) then
+        {143}let skD_3: skey = skDh in
+        {153}event HolderConsents(pk(skD_3),o_3,rp_3,nV_5,eV_3,H(rho_5));
+        {156}new r_3: bitstring;
+        {158}new rs_3: bitstring;
+        {144}let ctr_3: counter = c1 in
+        {141}let s_3: seed = sh in
+        {155}let N_5: bitstring = Hnul(s_3,rp_3,d_3,ctr_3) in
+        {152}let tau_5: bitstring = Htr(o_3,rp_3,nV_5,eV_3,H(rho_5)) in
+        {154}let sigD_3: bitstring = sign(DA(tau_5),skD_3) in
+        {140}let pkI_3: pkey = pk(skI1) in
+        {157}let pi_5: zkproof = zkp(r_3,MSOh,sigIh,pkI_3,idobh,ich,s_3,ctr_3,pk(skD_3),sigD_3,is_3,d_3,t_3,tau_5,rp_3,lim_3,N_5) in
+        {159}out(c, seal(eV_3,tau_5,(pi_5,N_5),rs_3))
+    )
+)
+
+-- Query not event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 177 rules (93 with conclusion selected). Queue: 26 rules.
+400 rules inserted. Base: 220 rules (103 with conclusion selected). Queue: 9 rules.
+Starting query not event(AcceptHonest(o_4,rp_4,n,e,h,N_6))
+goal reachable: event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c0)))
+Abbreviations:
+nV_6 = nV[!1 = @sid]
+eskV_2 = eskV[!1 = @sid]
+
+Derivation:
+Abbreviations:
+nV_6 = nV[!1 = @sid]
+eskV_2 = eskV[!1 = @sid]
+r_4 = r[sigrho_2 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_2 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+rs_4 = rs[sigrho_2 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_2 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+
+1. The message (req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[])) may be sent on channel page[] at output {54}.
+mess(page[],(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]))).
+
+2. The message (req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[])) that may be sent on channel page[] by 1 may be received at input {79}.
+So the message seal(epk(eskV_2),Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_4,mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),sign(mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xh[],T21),sdh[]),item_c(Hcom(sh[]),sch[]),sh[],c0,pk(skDh[]),sign(DA(Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDh[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(sh[],rpS,today,c0)),Hnul(sh[],rpS,today,c0)),rs_4) may be sent to the attacker at output {93}.
+attacker(seal(epk(eskV_2),Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_4,mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),sign(mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xh[],T21),sdh[]),item_c(Hcom(sh[]),sch[]),sh[],c0,pk(skDh[]),sign(DA(Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDh[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(sh[],rpS,today,c0)),Hnul(sh[],rpS,today,c0)),rs_4)).
+
+3. The message seal(epk(eskV_2),Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_4,mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),sign(mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xh[],T21),sdh[]),item_c(Hcom(sh[]),sch[]),sh[],c0,pk(skDh[]),sign(DA(Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDh[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(sh[],rpS,today,c0)),Hnul(sh[],rpS,today,c0)),rs_4) that the attacker may have by 2 may be received at input {55}.
+So event AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c0)) may be executed at {59}.
+event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c0))).
+
+4. By 3, event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c0))).
+The goal is reached, represented in the following fact:
+event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c0))).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new skR: skey creating skR_1 at {1}
+
+out(c, ~M) with ~M = pk(skR_1) at {2}
+
+new skI1: skey creating skI1_1 at {3}
+
+new skI2: skey creating skI2_1 at {4}
+
+out(c, (~M_1,~M_2)) with ~M_1 = pk(skI1_1), ~M_2 = pk(skI2_1) at {5}
+
+new skS: skey creating skS_3 at {7}
+
+out(c, ~M_3) with ~M_3 = pk(skS_3) at {8}
+
+out(c, ~M_4) with ~M_4 = sign(cert(rpS,oS,pk(skS_3)),skR_1) at {10}
+
+new skA: skey creating skA_1 at {11}
+
+out(c, ~M_5) with ~M_5 = skA_1 at {12}
+
+out(c, ~M_6) with ~M_6 = sign(cert(rpA,oA,pk(skA_1)),skR_1) at {13}
+
+new sdh: salt creating sdh_1 at {14}
+
+new sch: salt creating sch_1 at {15}
+
+new xm: bitstring creating xm_1 at {20}
+
+new sm: seed creating sm_1 at {21}
+
+new skDm: skey creating skDm_1 at {22}
+
+new sdm: salt creating sdm_1 at {23}
+
+new scm: salt creating scm_1 at {24}
+
+out(c, (mso(~M_7,~M_8,~M_9,~M_10),~M_11,item_dob(~M_12,~M_13),item_c(~M_14,~M_15),~M_16,~M_17)) with ~M_7 = H(item_dob(latedate(xm_1),sdm_1)), ~M_8 = H(item_c(Hcom(sm_1),scm_1)), ~M_9 = pk(skDm_1), ~M_10 = today, ~M_11 = sign(mso(H(item_dob(latedate(xm_1),sdm_1)),H(item_c(Hcom(sm_1),scm_1)),pk(skDm_1),today),skI1_1), ~M_12 = latedate(xm_1), ~M_13 = sdm_1, ~M_14 = Hcom(sm_1), ~M_15 = scm_1, ~M_16 = sm_1, ~M_17 = skDm_1 at {28}
+
+new xe: bitstring creating xe_1 at {29}
+
+new se: seed creating se_1 at {30}
+
+new skDe: skey creating skDe_1 at {31}
+
+new sde: salt creating sde_1 at {32}
+
+new sce: salt creating sce_1 at {33}
+
+out(c, (mso(~M_18,~M_19,~M_20,~M_21),~M_22,item_dob(~M_23,~M_24),item_c(~M_25,~M_26),~M_27,~M_28)) with ~M_18 = H(item_dob(okdate(xe_1,T21),sde_1)), ~M_19 = H(item_c(Hcom(se_1),sce_1)), ~M_20 = pk(skDe_1), ~M_21 = yesterday, ~M_22 = sign(mso(H(item_dob(okdate(xe_1,T21),sde_1)),H(item_c(Hcom(se_1),sce_1)),pk(skDe_1),yesterday),skI1_1), ~M_23 = okdate(xe_1,T21), ~M_24 = sde_1, ~M_25 = Hcom(se_1), ~M_26 = sce_1, ~M_27 = se_1, ~M_28 = skDe_1 at {37}
+
+new x2: bitstring creating x2_1 at {38}
+
+new s2: seed creating s2_1 at {39}
+
+new skD2: skey creating skD2_1 at {40}
+
+new sd2: salt creating sd2_1 at {41}
+
+new sc2: salt creating sc2_1 at {42}
+
+out(c, (mso(~M_29,~M_30,~M_31,~M_32),~M_33,item_dob(~M_34,~M_35),item_c(~M_36,~M_37),~M_38)) with ~M_29 = H(item_dob(okdate(x2_1,T21),sd2_1)), ~M_30 = H(item_c(Hcom(s2_1),sc2_1)), ~M_31 = pk(skD2_1), ~M_32 = today, ~M_33 = sign(mso(H(item_dob(okdate(x2_1,T21),sd2_1)),H(item_c(Hcom(s2_1),sc2_1)),pk(skD2_1),today),skI2_1), ~M_34 = okdate(x2_1,T21), ~M_35 = sd2_1, ~M_36 = Hcom(s2_1), ~M_37 = sc2_1, ~M_38 = s2_1 at {46}
+
+new nV: nonce creating nV_7 at {49} in copy a
+
+new eskV: ekey creating eskV_3 at {50} in copy a
+
+out(c, (req(~M_39,~M_40,~M_41,~M_42,set2(~M_43,~M_44),~M_45,~M_46,~M_47),~M_48)) with ~M_39 = rpS, ~M_40 = T21, ~M_41 = today, ~M_42 = L2, ~M_43 = pk(skI1_1), ~M_44 = pk(skI2_1), ~M_45 = nV_7, ~M_46 = epk(eskV_3), ~M_47 = sign(cert(rpS,oS,pk(skS_3)),skR_1), ~M_48 = sign(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)),skS_3) at {53} in copy a
+
+out(page, (req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)),sign(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)),skS_3))) at {54} in copy a received at {79} in copy a_1
+
+event HolderConsents(pk(skDh),oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)))) at {87} in copy a_1
+
+new r: bitstring creating r_5 at {90} in copy a_1
+
+new rs: bitstring creating rs_5 at {92} in copy a_1
+
+out(c, ~M_49) with ~M_49 = seal(epk(eskV_3),Htr(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)))),(zkp(r_5,mso(H(item_dob(okdate(xh,T21),sdh_1)),H(item_c(Hcom(sh),sch_1)),pk(skDh),today),sign(mso(H(item_dob(okdate(xh,T21),sdh_1)),H(item_c(Hcom(sh),sch_1)),pk(skDh),today),skI1_1),pk(skI1_1),item_dob(okdate(xh,T21),sdh_1),item_c(Hcom(sh),sch_1),sh,c0,pk(skDh),sign(DA(Htr(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1))))),skDh),set2(pk(skI1_1),pk(skI2_1)),today,T21,Htr(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)))),rpS,L2,Hnul(sh,rpS,today,c0)),Hnul(sh,rpS,today,c0)),rs_5) at {93} in copy a_1
+
+in(c, ~M_49) with ~M_49 = seal(epk(eskV_3),Htr(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)))),(zkp(r_5,mso(H(item_dob(okdate(xh,T21),sdh_1)),H(item_c(Hcom(sh),sch_1)),pk(skDh),today),sign(mso(H(item_dob(okdate(xh,T21),sdh_1)),H(item_c(Hcom(sh),sch_1)),pk(skDh),today),skI1_1),pk(skI1_1),item_dob(okdate(xh,T21),sdh_1),item_c(Hcom(sh),sch_1),sh,c0,pk(skDh),sign(DA(Htr(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1))))),skDh),set2(pk(skI1_1),pk(skI2_1)),today,T21,Htr(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1)))),rpS,L2,Hnul(sh,rpS,today,c0)),Hnul(sh,rpS,today,c0)),rs_5) at {55} in copy a
+
+event AcceptHonest(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1))),Hnul(sh,rpS,today,c0)) at {59} in copy a (goal)
+
+The event AcceptHonest(oS,rpS,nV_7,epk(eskV_3),H(req(rpS,T21,today,L2,set2(pk(skI1_1),pk(skI2_1)),nV_7,epk(eskV_3),sign(cert(rpS,oS,pk(skS_3)),skR_1))),Hnul(sh,rpS,today,c0)) is executed at {59} in copy a.
+A trace has been found.
+RESULT not event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) is false.
+-- Query not attacker(xh[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 159 rules (91 with conclusion selected). Queue: 22 rules.
+Starting query not attacker(xh[])
+RESULT not attacker(xh[]) is true.
+-- Query not attacker(sh[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 159 rules (91 with conclusion selected). Queue: 22 rules.
+Starting query not attacker(sh[])
+RESULT not attacker(sh[]) is true.
+-- Query not attacker(skDh[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 159 rules (91 with conclusion selected). Queue: 22 rules.
+Starting query not attacker(skDh[])
+RESULT not attacker(skDh[]) is true.
+-- Query not event(AcceptAttacker(o_4,rp_4,n,e,h,N_6)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 175 rules (91 with conclusion selected). Queue: 26 rules.
+400 rules inserted. Base: 220 rules (101 with conclusion selected). Queue: 7 rules.
+Starting query not event(AcceptAttacker(o_4,rp_4,n,e,h,N_6))
+RESULT not event(AcceptAttacker(o_4,rp_4,n,e,h,N_6)) is true.
+-- Query event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> event(HolderConsents(pD,o_4,rp_4,n,e,h)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 177 rules (93 with conclusion selected). Queue: 26 rules.
+400 rules inserted. Base: 216 rules (102 with conclusion selected). Queue: 15 rules.
+Starting query event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> event(HolderConsents(pD,o_4,rp_4,n,e,h))
+goal reachable: b-event(HolderConsents(pk(skDh[]),oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))))) -> event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c0)))
+Abbreviations:
+nV_6 = nV[!1 = @sid]
+eskV_2 = eskV[!1 = @sid]
+goal reachable: b-event(HolderConsents(pk(skDh[]),oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))))) -> event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c1)))
+Abbreviations:
+nV_6 = nV[!1 = @sid]
+eskV_2 = eskV[!1 = @sid]
+RESULT event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> event(HolderConsents(pD,o_4,rp_4,n,e,h)) is true.
+-- Query inj-event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> inj-event(HolderConsents(pD,o_4,rp_4,n,e,h)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 177 rules (93 with conclusion selected). Queue: 26 rules.
+400 rules inserted. Base: 217 rules (99 with conclusion selected). Queue: 26 rules.
+Starting query inj-event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> inj-event(HolderConsents(pD,o_4,rp_4,n,e,h))
+goal reachable: b-inj-event(HolderConsents(pk(skDh[]),oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),@occ87_1) -> inj-event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c0)),@occ59_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+nV_6 = nV[!1 = @sid]
+eskV_2 = eskV[!1 = @sid]
+r_4 = r[sigrho_2 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_2 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+rs_4 = rs[sigrho_2 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_2 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+@occ59_1 = @occ59[resp = seal(epk(eskV_2),Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_4,mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),sign(mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xh[],T21),sdh[]),item_c(Hcom(sh[]),sch[]),sh[],c0,pk(skDh[]),sign(DA(Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDh[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(sh[],rpS,today,c0)),Hnul(sh[],rpS,today,c0)),rs_4),!1 = @sid]
+@occ87_1 = @occ87[sigrho_2 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_2 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+goal reachable: b-inj-event(HolderConsents(pk(skDh[]),oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),@occ109_1) -> inj-event(AcceptHonest(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))),Hnul(sh[],rpS,today,c1)),@occ59_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+nV_6 = nV[!1 = @sid]
+eskV_2 = eskV[!1 = @sid]
+r_4 = r_1[sigrho_3 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_3 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+rs_4 = rs_1[sigrho_3 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_3 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+@occ59_1 = @occ59[resp = seal(epk(eskV_2),Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),(zkp(r_4,mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),sign(mso(H(item_dob(okdate(xh[],T21),sdh[])),H(item_c(Hcom(sh[]),sch[])),pk(skDh[]),today),skI1[]),pk(skI1[]),item_dob(okdate(xh[],T21),sdh[]),item_c(Hcom(sh[]),sch[]),sh[],c1,pk(skDh[]),sign(DA(Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[]))))),skDh[]),set2(pk(skI1[]),pk(skI2[])),today,T21,Htr(oS,rpS,nV_6,epk(eskV_2),H(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])))),rpS,L2,Hnul(sh[],rpS,today,c1)),Hnul(sh[],rpS,today,c1)),rs_4),!1 = @sid]
+@occ109_1 = @occ109[sigrho_3 = sign(req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),skS[]),rho_3 = req(rpS,T21,today,L2,set2(pk(skI1[]),pk(skI2[])),nV_6,epk(eskV_2),sign(cert(rpS,oS,pk(skS[])),skR[])),!1 = @sid_1]
+RESULT inj-event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> inj-event(HolderConsents(pD,o_4,rp_4,n,e,h)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) is false.
+
+Query not attacker(xh[]) is true.
+
+Query not attacker(sh[]) is true.
+
+Query not attacker(skDh[]) is true.
+
+Query not event(AcceptAttacker(o_4,rp_4,n,e,h,N_6)) is true.
+
+Query event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> event(HolderConsents(pD,o_4,rp_4,n,e,h)) is true.
+
+Query inj-event(AcceptHonest(o_4,rp_4,n,e,h,N_6)) ==> inj-event(HolderConsents(pD,o_4,rp_4,n,e,h)) is true.
+
+--------------------------------------------------------------
+

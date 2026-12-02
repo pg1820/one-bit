@@ -1,0 +1,46 @@
+\section{Cryptographic Primitives and Mechanism Selection\label{sec:crypto}}
+
+\subsection{The proof system: the decisive choice\label{sec:proofchoice}}
+The scenario calls for a zk-SNARK. Two families qualify, and on a phone they fail in different places (Fig.~\ref{fig:space}).
+
+\runin{Pairing-based, with a trusted setup.} A Groth16 proof is three group elements and is verified with three pairings~\cite{groth}. The cost sits elsewhere. First, each circuit needs a reference string from a ceremony, and whoever keeps the ceremony's randomness can prove false statements: here, mint adults at will. Second, the credential is signed with ECDSA P-256 over SHA-256, and that arithmetic is foreign to pairing-friendly fields. Crescent's Groth16 circuit for a mobile driving licence has 2{,}635{,}013 constraints, a 1.1~GB proving key and 149.7~s of preparation per credential on a six-core workstation before the first 42.7~ms presentation~\cite{crescent}. Third, a credential built for SNARKs avoids that cost (zk-creds shows in 98 to 143~ms with a 744-byte proof~\cite{zkcreds}) but needs new issuer infrastructure and cannot use the phone's P-256-only secure element, so its secrets can be copied.
+
+\runin{Transparent, hash-based.} The Longfellow system combines the sumcheck protocol with the Ligero commitment and proves the ECDSA and SHA-256 statement natively over the P-256 base field. A whole mdoc presentation takes 1.17~s on a Pixel~6~Pro~\cite{frigo} and its proof is about 0.36~MB~\cite{lfv2}. There is no setup, and the only assumption beyond the credential's own is SHA-256. A second-generation prover merged in October~2026 reports 0.27~s and 0.21~MB, against 0.47~s for the first on the same machine, as indicative figures~\cite{lfv2}.
+
+\begin{figure}[!tb]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig6_designspace.pdf}
+\caption{Candidate proof routes for the same kind of statement, as reported by their authors on their own hardware~\cite{crescent,zkcreds,frigo,lfv2}; not a controlled benchmark. The small proofs are bought with a trusted setup and, for an existing ECDSA credential, 150~s of preparation.}
+\label{fig:space}
+\end{figure}
+
+\runin{Decision.} \sys{} uses the transparent family, for five reasons in order of weight. It removes a global trust assumption. It keeps the hardware-bound P-256 key (R4). It asks nothing new of issuers beyond one data item. It is deployed and independently analysed, with parameters that target more than 115 bits of security~\cite{cascudo}. And its cost, a larger proof, falls on an HTTPS upload that can afford it. The request names the suite, so the choice is replaceable; newer provers already report tens of milliseconds~\cite{gordiehowe}.
+
+\runin{Is it a zk-SNARK?} Ligero's authors describe the non-interactive protocol as yielding ``concretely efficient zk-SNARKs'' without a trusted setup~\cite{ligero}, and the EU specifications call the deployed scheme a zkSNARK~\cite{euav,ts13}. Longfellow's own authors prefer ``NARK'': the proof is sublinear, not constant-size, and they give up succinct verification to keep the prover small enough for a phone~\cite{frigo}. This report uses zk-SNARK in the Ligero sense and counts the 0.36~MB proof as the price of having no setup to trust.
+
+\runin{Why not a new signature scheme?} Wallet credentials follow one of two architectures: multi-message signatures such as BBS, or general-purpose zero knowledge over legacy ECDSA~\cite{sokac}. BBS proofs are short, but need pairing-friendly keys that phone secure elements do not hold~\cite{frigo} and new issuing infrastructure. Only the second gives holder binding on today's phones.
+
+\subsection{Primitives and parameters}
+Table~\ref{tab:prims} fixes every primitive, its parameters and the alternative that was rejected.
+
+\begin{table}[!tb]
+\caption{Primitives, parameters and rejected alternatives.}
+\label{tab:prims}
+\tablefont\fontsize{7.8}{9.2}\selectfont
+\begin{tabularx}{\textwidth}{@{}K{2.0cm}L{4.55cm}Y L{3.45cm}@{}}
+\toprulec
+\thd{Function} & \thd{Choice and parameters} & \thd{Why} & \thd{Rejected}\\
+\midrulec
+\key{Zero-knowledge argument} & Sumcheck with Ligero over $\mathbb{F}_{p256}$ and $\ms{GF}(2^{128})$; Fiat--Shamir with SHA-256; rate 1/7, 140 opened columns~\cite{cascudo} & Transparent; native P-256 and SHA-256; a prover that fits in a phone & Groth16 (setup, 150~s preparation); STARKs (prover time and memory)\\ \rowrule
+\key{Issuer signature} & ECDSA P-256 with SHA-256, key in an HSM & What the mdoc standard and issuers already use & BBS; a SNARK-curve signature\\ \rowrule
+\key{Device signature} & ECDSA P-256 in the secure element, non-exportable, user-verified & The one scheme every secure element implements & Software keys, which can be cloned\\ \rowrule
+\key{Digests and commitments} & SHA-256 with domain tags (\code{OB-com}, \code{OB-nul}, \code{OB-tr}) & Already fixed by the mdoc; no extra assumption; 128-bit collision resistance & Poseidon: a new assumption with no gain outside Groth16\\ \rowrule
+\key{Seed and nullifier} & $s$ of 256 bits; $c_s=\Hash(\ms{tag}\concat s)$; $N=\Hash(\ms{tag}\concat s\concat\ms{rp}\concat d\concat i)$ & A keyed hash is a PRF in the random-oracle model; the issuer never sees $s$; separated by verifier and day & The issuer's salt as key (linkable); a function of the hardware key (none exists)\\ \rowrule
+\key{Issuer hiding} & One-of-$n$ membership against the issuer set in the public input & About 7 wires per key and an unchanged proof size in a proof of concept with $n=50$~\cite{hiddenissuer} & A public issuer key; a Merkle path\\ \rowrule
+\key{Request authentication} & Verifier signature over $\rho$; access and registration certificates~\cite{etsi475} & Reuses the EUDI relying-party trust model & Unsigned, unregistered requests\\ \rowrule
+\key{Transport} & TLS~1.3 with X25519MLKEM768~\cite{rfc10024}, AES-256-GCM & Secure if either X25519 or ML-KEM-768 holds; recorded traffic stays closed & X25519 alone\\ \rowrule
+\key{Response sealing} & HPKE~\cite{rfc9180} to $epk_V$ with $\ms{aad}=\tau$ & Hides the result from browser, extensions and content networks; ties the ciphertext to the session & Relying on TLS that ends at an intermediary\\ \rowrule
+\key{Registry} & Merkle-tree log~\cite{rfc9162}; tree heads signed with ECDSA P-256 and ML-DSA-65~\cite{fips}; two witnesses & Append-only and auditable; the trust root is post-quantum today because only software verifies it & A signed list: no history, silent equivocation\\
+\botrulec
+\end{tabularx}
+\end{table}

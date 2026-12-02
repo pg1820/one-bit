@@ -1,0 +1,181 @@
+% ---------------------------------------------------------------
+%  ONE BIT report: page design, type and colour
+% ---------------------------------------------------------------
+\usepackage[letterpaper,left=0.8in,right=0.8in,top=0.84in,bottom=0.8in,
+            headheight=12pt,headsep=12pt,footskip=23pt]{geometry}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage[protrusion=true,final]{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{array,tabularx,booktabs,colortbl,multirow,makecell}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[font={sf,footnotesize},labelfont={bf},labelsep=period,
+            skip=5pt,justification=justified,singlelinecheck=false]{caption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{multicol}
+\usepackage{ragged2e}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{calc,positioning}
+\usepackage[most]{tcolorbox}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xurl}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+
+% ---------- colour ----------
+\definecolor{navy}{HTML}{0E1F3F}
+\definecolor{steel}{HTML}{2C4C7C}
+\definecolor{orange}{HTML}{CF5A16}
+\definecolor{gold}{HTML}{B9860E}
+\definecolor{red}{HTML}{B5271D}
+\definecolor{ink}{HTML}{16181D}
+\definecolor{mute}{HTML}{4E5766}
+\definecolor{hair}{HTML}{C5CCD9}
+\definecolor{tint}{HTML}{F6F8FB}
+\color{ink}
+
+% ---------- type ----------
+\defaultfontfeatures{Ligatures=TeX}
+\newcommand{\fontdir}{../fonts/}
+\setmainfont{SourceSerif4}[Path=\fontdir,Extension=.otf,
+  UprightFont=*-Regular,ItalicFont=*-It,BoldFont=*-Semibold,BoldItalicFont=*-SemiboldIt,
+  UprightFeatures={SizeFeatures={
+    {Size={-8.4},Font=SourceSerif4Caption-Regular},
+    {Size={8.4-10.9},Font=SourceSerif4SmText-Regular},
+    {Size={10.9-13.9},Font=SourceSerif4-Regular},
+    {Size={13.9-22.9},Font=SourceSerif4Subhead-Regular},
+    {Size={22.9-},Font=SourceSerif4Display-Regular}}},
+  ItalicFeatures={SizeFeatures={
+    {Size={-8.4},Font=SourceSerif4Caption-It},
+    {Size={8.4-10.9},Font=SourceSerif4SmText-It},
+    {Size={10.9-13.9},Font=SourceSerif4-It},
+    {Size={13.9-22.9},Font=SourceSerif4Subhead-It},
+    {Size={22.9-},Font=SourceSerif4Display-It}}},
+  BoldFeatures={SizeFeatures={
+    {Size={-8.4},Font=SourceSerif4Caption-Semibold},
+    {Size={8.4-10.9},Font=SourceSerif4SmText-Semibold},
+    {Size={10.9-13.9},Font=SourceSerif4-Semibold},
+    {Size={13.9-22.9},Font=SourceSerif4Subhead-Semibold},
+    {Size={22.9-},Font=SourceSerif4Display-Semibold}}},
+  BoldItalicFeatures={SizeFeatures={
+    {Size={-8.4},Font=SourceSerif4Caption-SemiboldIt},
+    {Size={8.4-10.9},Font=SourceSerif4SmText-SemiboldIt},
+    {Size={10.9-13.9},Font=SourceSerif4-SemiboldIt},
+    {Size={13.9-22.9},Font=SourceSerif4Subhead-SemiboldIt},
+    {Size={22.9-},Font=SourceSerif4Display-SemiboldIt}}}]
+\setsansfont{SourceSans3}[Path=\fontdir,Extension=.otf,Scale=MatchLowercase,
+  UprightFont=*-Regular,ItalicFont=*-It,BoldFont=*-Semibold,BoldItalicFont=*-SemiboldIt]
+\setmonofont{SourceCodePro}[Path=\fontdir,Extension=.otf,Scale=0.86,
+  UprightFont=*-Regular,ItalicFont=*-It,BoldFont=*-Semibold,BoldItalicFont=*-SemiboldIt]
+\newfontfamily\sansheavy{SourceSans3}[Path=\fontdir,Extension=.otf,UprightFont=*-Bold,ItalicFont=*-BoldIt]
+\newfontfamily\sanslight{SourceSans3}[Path=\fontdir,Extension=.otf,UprightFont=*-Light,ItalicFont=*-LightIt]
+\newfontfamily\displayserif{SourceSerif4Display}[Path=\fontdir,Extension=.otf,
+  UprightFont=*-Semibold,ItalicFont=*-It,BoldFont=*-Bold]
+\newfontfamily\displaylight{SourceSerif4Display}[Path=\fontdir,Extension=.otf,
+  UprightFont=*-Regular,ItalicFont=*-It,BoldFont=*-Semibold]
+
+% maths: symbols from Latin Modern Math, letters and digits from Source Serif
+\setmathfont{latinmodern-math.otf}[Scale=MatchLowercase]
+\setmathfont{SourceSerif4SmText-It.otf}[Path=\fontdir,range=it->up]
+\setmathfont{SourceSerif4SmText-Regular.otf}[Path=\fontdir,range=up]
+\setmathfont{SourceSerif4SmText-SemiboldIt.otf}[Path=\fontdir,range=bfit->up]
+\setmathfont{SourceSerif4SmText-Semibold.otf}[Path=\fontdir,range=bfup->up]
+\setmathfont{latinmodern-math.otf}[Scale=MatchLowercase,range={}]
+
+% ---------- paragraphs ----------
+\newcommand{\bodysize}{9.75pt}
+\newcommand{\bodylead}{11.7pt}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{\bodysize}{\bodylead}%
+  \abovedisplayskip 5pt plus 2pt minus 2pt \abovedisplayshortskip 0pt plus 2pt
+  \belowdisplayshortskip 3pt plus 2pt minus 2pt \belowdisplayskip\abovedisplayskip
+  \let\@listi\@listI}
+\makeatother
+\normalsize
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.7pt plus 1.2pt minus 0.5pt}
+\emergencystretch=1.5em
+\clubpenalty=9000 \widowpenalty=9000 \displaywidowpenalty=9000
+\frenchspacing
+\setlist{leftmargin=1.25em,itemsep=1.2pt,topsep=2pt,parsep=0pt,partopsep=0pt}
+
+% ---------- headings ----------
+% Colour is applied inside the heading line (never as a loose colour node in the page list) and the
+% rule is fenced with \nobreak, so a page can never end between a heading and what follows it.
+\newcommand{\secrule}{\nobreak\vskip 2.2pt{\color{navy}\hrule height 0.7pt}\nobreak}
+\titleformat{\section}
+  {\sffamily\fontsize{13.2}{15.5}\selectfont\bfseries}
+  {\textcolor{orange}{\thesection}}{0.62em}{\textcolor{navy}}
+  [\secrule]
+\titlespacing*{\section}{0pt}{10pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titleformat{\subsection}
+  {\sffamily\fontsize{10.4}{12.4}\selectfont\bfseries}
+  {\textcolor{navy}{\thesubsection}}{0.6em}{\textcolor{navy}}
+\titlespacing*{\subsection}{0pt}{6.2pt plus 2pt minus 1.5pt}{1.4pt}
+\newcommand{\runin}[1]{\leavevmode\textcolor{navy}{\sffamily\bfseries #1}\hspace{0.45em}}
+
+% ---------- header and footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyhead[L]{\sffamily\fontsize{7.6}{9}\selectfont\color{mute}%
+  \textcolor{navy}{\bfseries ONE BIT}\hspace{0.7em}Zero-knowledge age proofs on hardware-bound credentials}
+\fancyhead[R]{\sffamily\fontsize{7.6}{9}\selectfont\color{mute}CS-GY 6903\hspace{0.5em}·\hspace{0.5em}End-to-End Security Design}
+\fancyfoot[L]{\sffamily\fontsize{7.6}{9}\selectfont\color{mute}Pavlos Giannakis}
+\fancyfoot[R]{\sffamily\fontsize{7.6}{9}\selectfont\color{mute}\thepage\hspace{0.35em}/\hspace{0.35em}\pageref*{LastPage}}
+\makeatletter
+\renewcommand{\headrule}{{\color{hair}\hrule width\headwidth height 0.4pt}}
+\makeatother
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---------- captions ----------
+\DeclareCaptionFont{navy}{\color{navy}}
+\captionsetup{labelfont={bf,navy}}
+\captionsetup[table]{position=top,skip=4pt}
+\captionsetup[figure]{position=bottom,skip=5pt}
+\setlength{\textfloatsep}{8.5pt plus 3pt minus 2.5pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.04}
+\renewcommand{\floatpagefraction}{0.9}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+
+% ---------- tables ----------
+\newcommand{\tablefont}{\sffamily\fontsize{7.9}{9.3}\selectfont}
+\newcommand{\thd}[1]{\leavevmode\textcolor{navy}{\bfseries #1}}
+\newcommand{\toprulec}{\arrayrulecolor{navy}\specialrule{0.95pt}{0pt}{3pt}}
+\newcommand{\midrulec}{\arrayrulecolor{navy}\specialrule{0.5pt}{2.4pt}{2.6pt}}
+\newcommand{\botrulec}{\arrayrulecolor{navy}\specialrule{0.95pt}{2.6pt}{0pt}}
+\newcommand{\rowrule}{\arrayrulecolor{hair}\specialrule{0.3pt}{1.2pt}{1.2pt}}
+% table cells are set ragged right and never hyphenate a word (they still break at explicit hyphens)
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hyphenpenalty=10000 }p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash\hyphenpenalty=10000 }X}
+\newcolumntype{K}[1]{L{#1}}
+\newcommand{\key}[1]{\leavevmode\textcolor{orange}{\bfseries #1}}
+\newcommand{\keyn}[1]{\leavevmode\textcolor{navy}{\bfseries #1}}
+
+% ---------- notation ----------
+\newcommand{\ms}[1]{\text{\sffamily #1}}
+\newcommand{\code}[1]{{\ttfamily #1}}
+\newcommand{\pk}{\ms{pk}}
+\newcommand{\sk}{\ms{sk}}
+\newcommand{\concat}{\mathbin{\|}}
+\newcommand{\Hash}{\ms{H}}
+\newcommand{\sys}{\textsc{One Bit}}
+\newcommand{\yes}{\textcolor{navy}{\ding{51}}}
+\newcommand{\no}{\textcolor{red}{\ding{55}}}
+\usepackage{pifont}
+
+% ---------- callout ----------
+\newtcolorbox{keybox}{enhanced,breakable,colback=white,colframe=white,boxrule=0pt,
+  borderline west={2.2pt}{0pt}{orange},left=9pt,right=2pt,top=1pt,bottom=1pt,
+  before skip=6pt,after skip=7pt,arc=0pt}
