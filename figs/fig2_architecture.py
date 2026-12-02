@@ -39,7 +39,7 @@ f.icon("log", RX + 7, RY + 8, s=12, color=GOLD_D, sw=1.15)
 f.caps(RX + 24, RY + 13.2, "Trust registry R", fill=GOLD_D, size=6.2)
 f.text(RX + 24, RY + 22.6, "public, append-only, witnessed log", size=6.6, fill=INK)
 f.text(RX + 24, RY + 31.4, "issuer sets, circuit hash ~h~_{C}, verifier certificates", size=6.0, fill=MUTE)
-f.text(RX + RW - 7, RY + 13.2, "trusted for availability only", size=5.7, fill=MUTE, italic=True, anchor="end")
+f.text(RX + RW - 7, RY + 13.2, "authorities sign each entry", size=5.7, fill=MUTE, italic=True, anchor="end")
 
 # =============== issuer (left, navy) ===============
 IX, IY, IW, IH = 3, 66, 112, 92
