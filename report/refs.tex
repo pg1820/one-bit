@@ -1,13 +1,13 @@
 \FloatBarrier
+% the last page: its two balanced columns end at their natural length, so the entries are not spread out
+\raggedbottom
 \section*{References\label{sec:refs}}
 \addcontentsline{toc}{section}{References}
 \begingroup
-\fontsize{7.5}{9.15}\selectfont
-\setlength{\columnsep}{18pt}
-\setlength{\bibsep}{1.2pt}
-\renewcommand{\bibsection}{}
+\fontsize{8.2}{9.9}\selectfont
+\setlength{\bibsep}{1.6pt plus 0.4pt}
+\renewcommand{\bibsection}{}\microtypesetup{protrusion=false}
 \renewcommand{\bibnumfmt}[1]{\textcolor{navy}{\sffamily\bfseries[#1]}}
-\begin{multicols}{2}
 \begin{thebibliography}{99}
 \raggedright\hyphenpenalty=10000\interlinepenalty=10000
 \bibitem{iso18013} ISO/IEC 18013-5:2021, \emph{Personal identification: ISO-compliant driving licence. Part~5: Mobile driving licence (mDL) application}, 2021.
@@ -41,7 +41,6 @@
 \bibitem{bonehshoup} D.~Boneh and V.~Shoup, \emph{A Graduate Course in Applied Cryptography}, version~0.6, Jan.\ 2023, chapter~19.
 \bibitem{proverif} B.~Blanchet, B.~Smyth, V.~Cheval and M.~Sylvestre, \emph{ProVerif 2.05: Automatic Cryptographic Protocol Verifier, User Manual and Tutorial}, Oct.\ 2023.\newline{\fontsize{7.0}{9.3}\selectfont\url{https://bblanche.gitlabpages.inria.fr/proverif/manual.pdf}}
 \end{thebibliography}
-\end{multicols}
-\par\vspace{2.5pt}{\color{hair}\hrule height 0.5pt}\vspace{4pt}
+\par\vspace{3pt}{\color{navy}\hrule height 0.5pt}\vspace{4pt}
 \noindent\raggedright{\sffamily\bfseries\color{navy}Project files.}\enspace ProVerif models, logs, scripts and figure sources: \url{https://github.com/pg1820/one-bit}. Public until graded, then on request.\par
 \endgroup

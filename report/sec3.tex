@@ -1,40 +1,6 @@
 \section{Threat Model and Attack Mitigation\label{sec:threats}}
+\TabTrust\FigRelay\TabThreats
 
 \runin{Adversaries.} The design is analysed against six adversaries, alone or colluding: a \emph{network attacker} who controls every link and stores traffic for later decryption; a \emph{malicious verifier} who deviates from the protocol and pools data with other verifiers and with issuers; a \emph{dishonest holder} (a minor, an adult who lends a credential, an operator of many wallets); a \emph{thief} of an issuer key or of a phone; a \emph{supply-chain attacker} who ships a modified wallet or circuit; and a future \emph{quantum attacker}. All know the design, every public key and the full registry log. Table~\ref{tab:threats} lists each attack, the countermeasure and what remains.
-
-\begin{table}[!tb]
-\caption{Attacks and countermeasures. The first seven are the attacks named in the project brief; the rest are specific to zero-knowledge credentials.}
-\label{tab:threats}
-\tablefont\fontsize{7.8}{9.2}\selectfont
-\begin{tabularx}{\textwidth}{@{}K{1.95cm}L{4.3cm}Y L{2.85cm}@{}}
-\toprulec
-\thd{Attack} & \thd{How it would be mounted here} & \thd{Countermeasure in \sys{}} & \thd{Residual risk}\\
-\midrulec
-\key{Eavesdropping} & Record issuance and presentation traffic, now or for a later quantum computer & TLS~1.3 with the hybrid group X25519MLKEM768 on every hop; the response is also sealed to the verifier with HPKE; the sealed payload $(\pi,N)$ holds no attribute & Metadata: an IP address contacted a site\\ \rowrule
-\key{Modification} & Alter the request (threshold, date, issuer set) or the response in transit & The verifier signs the request $\rho$; $\Hash(\rho)$ is inside $\tau$, which the secure element signs and the proof takes as public input, so any change makes verification fail & None beyond denial of service\\ \rowrule
-\key{Originator spoofing} & Pose as an issuer, as a verifier, or as a holder with a forged proof & Issuer: its key must be in a logged issuer set (C2). Verifier: registration certificate; the origin comes from the platform, not the page (P2, P3). Holder: knowledge soundness, C1, C5 & A stolen issuer key until the set is updated\\ \rowrule
-\key{Replay} & Resubmit a captured $(\pi,N)$ to the same or another verifier & $n_V$ is single-use with a five-minute life; $\tau$ binds verifier, origin and HPKE key; $N$ is recorded for the day & None\\ \rowrule
-\key{Relay} & Forward a live request to a remote adult's wallet, or show a victim the attacker's own request & The origin is inside $\tau$; cross-device sessions open only after a Bluetooth proximity check; user verification on every use; at most $L$ per day (Fig.~\ref{fig:relay}) & An adult in the same room; a relayed radio link\\ \rowrule
-\key{Meet-in-the-middle} & Attack two stacked ciphers from both ends; or, by dictionary, tabulate birth-date hashes (under $2^{16}$ values) & HPKE inside TLS has independent keys of 128 bits or more; the hybrid KEM feeds both secrets into one key derivation. Each digest has a 128-bit salt and stays on the phone; $s$ has 256 bits & None known\\ \rowrule
-\key{Man-in-the-middle} & Sit between wallet and verifier (rogue Wi-Fi, proxy, extension), swap keys or splice two sessions & Server-authenticated TLS; $epk_V$ and $\Hash(\rho)$ are inside $\tau$, so a substituted key or request invalidates the proof; verifier certificates chain to the registry & A compromised browser or OS (A5)\\
-\midrulec
-\key{Predicate probing} & Ask for many thresholds or dates and bisect the birth date; 16 answers pin it within a century & Thresholds only from the policy set and the verifier's certificate; the date must equal the wallet's own; the consent screen names the question & At most $\log_2 7\approx 2.8$ bits, if sessions are linked otherwise\\ \rowrule
-\key{Linkage and collusion} & Match signatures, device keys, timestamps or the issuer across presentations & None of these leaves the phone: the proof is zero-knowledge, C2 hides the issuer, $N$ derives from a seed the issuer never sees, and the date has day precision & IP address; a login at the verifier\\ \rowrule
-\key{Cloning, lending, farming} & Copy a credential to other phones; run verification as a service for minors & Non-exportable, attested device key; user verification; the device signature is checked inside the proof (C5); rate limit (C6); issuance velocity limits & $L$ per verifier per day for each willing adult\\ \rowrule
-\key{Proof-system failure} & Exploit an under-constrained circuit, the commonest SNARK flaw~\cite{sok}, or a weak Fiat--Shamir transform~\cite{krs} & Circuit named by hash in the log; independent audits and two implementations; the transcript absorbs the circuit hash and the whole public input; suites can be withdrawn & An undiscovered flaw; two were found and fixed in 2025~\cite{lfreviews}\\ \rowrule
-\key{Downgrade} & Claim not to support zero knowledge and request a plain, linkable mdoc & \sys{} has no plain fallback: the wallet answers only suites listed in the log & Phones that cannot prove are excluded\\ \rowrule
-\key{Key or registry compromise} & Sign with a stolen issuer key; log a false entry; serve split views & HSM custody; issuer sets removed inside 24 hours; entries signed by their authority; witness-cosigned tree heads & A false key or entry lives until removal\\ \rowrule
-\key{Denial of service} & Flood the verifier with junk proofs (0.13 to 0.5 CPU-seconds each); take the registry offline & Only responses that open under a live session's HPKE key are verified; per-session limits; stateless proof checks; signed registry data that any mirror can serve & Volumetric attacks\\ \rowrule
-\key{Quantum attacker} & Decrypt recorded traffic; later forge ECDSA signatures & Hybrid key exchange; the device key $\pk_D$ is never published, so only issuer keys are exposed; staged migration (Section~\ref{sec:lifecycle}) & Issuer keys until post-quantum signing\\
-\botrulec
-\end{tabularx}
-\end{table}
-
-\begin{figure}[!tb]
-\centering
-\includegraphics[width=\textwidth]{../figs/fig3_relay.pdf}
-\caption{Three relay variants and where each is cut. The third cannot be prevented by cryptography; the rate limit bounds what it is worth.}
-\label{fig:relay}
-\end{figure}
 
 \runin{Why relay needs four layers.} A relay breaks no primitive: the adult's wallet produces a valid proof, for the wrong person~\cite{desmedt}. Origin binding stops a phishing page from reusing a proof made for it. The proximity check stops a helper who is only sent the QR code, though not one who relays the radio link. User verification stops a borrowed, locked phone. The rate limit costs an organised service one real adult per $L$ checks per verifier per day.

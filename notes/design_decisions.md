@@ -54,3 +54,19 @@ rows 12 to 18 of Table 7 in the report.
 | A verifier could name any logged issuer set | One issuer set per trust framework; a registration names the set its verifier may request and the wallet refuses any other | Sections 4.2, 4.4 (P3) |
 | Tabulating birth-date hashes was listed as meet-in-the-middle | The row names both attacks: meet-in-the-middle on stacked ciphers, and the dictionary attack on a short secret | Table 3 |
 | "The proximity check stops a remote helper" | It stops a helper who is only sent the QR code; a relayed radio link is listed as residual risk. Figure 3 already showed the forwarded-QR case and is unchanged | Section 3, Table 3 |
+
+## Page design and print (3 December 2026)
+
+The author rejected the first page design: the print was not crisp and the pages did not look like a publication.
+
+| Before | After |
+|---|---|
+| One column; tables in 7.8 to 7.9 pt | Two columns; tables and captions in 8.5 pt, references in 8.2 pt |
+| Figures used transparency for shadows and sheen, which a printer has to flatten into an image | No transparency anywhere: every shadow and sheen is an opaque colour blended in advance (`figs/figkit.py`). The PDF contains no soft masks, no transparency groups and no raster images |
+| Off-black text and pale grey hairlines, which a laser printer renders as dots | Text and table rules in pure black; section rules in solid navy |
+| Title page: title, abstract and a list of sections | Title page: title, the opening figure, the abstract, the page range of each grading criterion and five key numbers |
+
+The content of the report is unchanged, with these exceptions: one sentence in Section 7.2 and step 12 of
+Figure 7 record this rejection; constraint C5, the captions of Tables 3 and 5 and two sentences (Sections 4.6
+and 5.1) are reworded so that no line breaks badly; the title page gains the key numbers and the page ranges.
+A word-by-word comparison of the two sets of sources shows no other difference.

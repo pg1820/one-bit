@@ -4,65 +4,56 @@
 $\Hash$ is SHA-256 and $\concat$ is concatenation of length-prefixed fields. The credential is an mdoc~\cite{iso18013}: a set of \emph{items}, each an identifier, a value and a random salt of at least 16 bytes, with a Mobile Security Object $\ms{MSO}$ that lists the digest $\Hash(\ms{item})$ of every item, the device public key $\pk_D$ and a validity window $[t_{\ms{from}},t_{\ms{until}}]$. The issuer signs it: $\sigma_I=\ms{Sign}(\sk_I,\Hash(\ms{MSO}))$. \sys{} uses two items. One is \code{birth\_date}, an ISO~8601 date that every mobile driving licence already carries. The other is \code{holder\_commitment}, the value $c_s=\Hash(\text{``OB-com''}\concat s)$ for a 256-bit seed $s$ known only to the wallet. Copying that one value into the credential is the only change on the issuer's side.
 
 \subsection{Phase 0: registry, no trusted setup\label{sec:registry}}
+\FigSeq
 Nothing in \sys{} depends on secret setup randomness. The registry is an append-only Merkle-tree log in the style of Certificate Transparency~\cite{rfc9162} with four kinds of entry, each signed by its own authority: \textbf{issuer sets} $\ms{IS}=(\ms{id},\ms{version},\pk^{1},\dots,\pk^{n})$, one per trust framework, by its trusted-list operators; \textbf{proof suites}, each a parameter set and the hash $h_C$ of the circuit~\cite{ts13}, and the \textbf{threshold policy} $A=\{13,16,18,21,25,65\}$, both by the scheme's governing body; \textbf{verifier registrations} $\ms{cert}_V$, by a registrar on the EUDI relying-party model~\cite{etsi475}, each binding an identifier $\ms{rp}$ to its origins, its issuer set, its permitted thresholds $A_V\subseteq A$, its daily limit $L$ and its time zone. Every tree head is signed with both ECDSA P-256 and ML-DSA-65 and cosigned by two independent witnesses, who vouch for its history, not for its entries. Both sides refresh daily; a wallet's cache is good for seven days, a verifier's tree head for 24 hours, after which it accepts nothing. Everyone downloads the same data, so fetching it reveals nothing.
 
 \subsection{Phase 1: issuance, once per device and renewed every three weeks\label{sec:issue}}
-\begin{description}[leftmargin=2.05em,labelwidth=1.75em,labelsep=0.3em,itemsep=1.2pt,topsep=1pt,font=\sffamily\bfseries\color{orange}]
-\item[I1] \textbf{Keys.} The secure element creates a P-256 key pair $(\sk_D,\pk_D)$ that cannot be exported and signs only after user verification; the platform attests it with $\ms{att}_D$. The wallet draws $s\leftarrow\{0,1\}^{256}$ and computes $c_s$.
+\begin{description}[leftmargin=1.48em,labelwidth=1.18em,labelsep=0.3em,itemsep=0pt plus 0.7pt,topsep=1pt plus 1pt,font=\sffamily\bfseries\color{keyorange}]
+\item[I1] \textbf{Keys.} The secure element creates a P-256 key pair $(\sk_D,\pk_D)$ that cannot be exported and signs only after user verification; the platform attests it with $\ms{att}_D$. The wallet draws \mbox{$s\leftarrow\{0,1\}^{256}$} and computes $c_s$.
 \item[I2] \textbf{Request.} Over TLS~1.3 with X25519MLKEM768, the wallet sends its identity evidence (national eID, passport chip or in-person check), $\pk_D$, $\ms{att}_D$, $c_s$ and a proof of possession $\ms{Sign}(\sk_D,n_I)$ over the issuer's nonce.
 \item[I3] \textbf{Signing.} The issuer verifies the evidence, the attestation chain and the proof of possession, builds the items with fresh salts, sets a 30-day validity window with coarse timestamps, and signs the $\ms{MSO}$ inside its HSM.
 \item[I4] \textbf{Storage.} The wallet verifies $\sigma_I$ and every digest, then stores the mdoc and $s$ under AES-256-GCM with a key wrapped by the secure element.
 \end{description}
-Renewal repeats I2 to I4 on a fixed three-week schedule with the same $\pk_D$ and $c_s$, used or not, so the issuer learns nothing from the timing (R8).
+\colpad{3pt}%CP4R%
+\noindent Renewal repeats I2 to I4 on a fixed three-week schedule with the same $\pk_D$ and $c_s$, used or not, so the issuer learns nothing from the timing (R8).
 
 \subsection{Phase 2: presentation, at every age check\label{sec:present}}
+\pagefit{0pt}%PF5%
 Fig.~\ref{fig:seq} shows the seven steps as messages between the four components.
-\begin{description}[leftmargin=2.05em,labelwidth=1.75em,labelsep=0.3em,itemsep=1.2pt,topsep=1pt,font=\sffamily\bfseries\color{orange}]
-\item[P1] \textbf{Request.} The verifier draws a nonce $n_V\leftarrow\{0,1\}^{128}$ and an HPKE key pair $(esk_V,epk_V)$, and signs the request $\rho=(\ms{rp},\allowbreak a,\allowbreak d,\allowbreak L,\allowbreak \ms{IS}\text{ id and version},\allowbreak \text{suite},\allowbreak h_C,\allowbreak n_V,\allowbreak epk_V,\allowbreak \ms{cert}_V)$, where $a$ is the age threshold and $d$ is today's date.
-\item[P2] \textbf{Mediation.} The page passes $\rho$ to the Digital Credentials API~\cite{dcapi,oid4vp}. The platform, not the page, attaches the calling origin $o$. On one device the wallet is invoked directly. From a desktop the browser shows a QR code, and the phone must prove proximity over Bluetooth Low Energy before the channel opens~\cite{pxp}.
+\colpad{4pt}%CP5L%
+\begin{description}[leftmargin=1.48em,labelwidth=1.18em,labelsep=0.3em,itemsep=0pt plus 0.7pt,topsep=1pt plus 1pt,font=\sffamily\bfseries\color{keyorange}]
+\item[P1] \textbf{Request.} The verifier draws a nonce \mbox{$n_V\leftarrow\{0,1\}^{128}$} and an HPKE key pair $(esk_V,epk_V)$, and signs the request $\rho=(\ms{rp},\allowbreak a,\allowbreak d,\allowbreak L,\allowbreak \ms{IS}\text{ id and version},\allowbreak \text{suite},\allowbreak h_C,\allowbreak n_V,\allowbreak epk_V,\allowbreak \ms{cert}_V)$, where $a$ is the age threshold and $d$ is \mbox{today's} date.
+\item[P2] \textbf{Mediation.} The page passes $\rho$ to the Digital Credentials API~\cite{dcapi,oid4vp}. The platform, not the page, attaches the calling origin $o$. On one device the wallet is invoked directly. From a desktop the browser shows a QR code, and the phone must prove proximity over Bluetooth Low Energy before the channel opens~\cite{pxp}.\pagefit{0pt}%PF5R%
 \item[P3] \textbf{Wallet checks.} The wallet verifies the signature on $\rho$ and the certificate; checks that $o$ is a registered origin, that $a\in A_V$ and that $L$ is the registered limit; checks that $d$ equals its own date in the verifier's time zone; checks that the issuer set is the registered one and that it and $h_C$ are in the log under a cosigned tree head; and picks an unused counter $i<L$ for $(\ms{rp},d)$. Any failure ends the session with no response.
-\item[P4] \textbf{Consent and binding.} The wallet shows: \emph{``shop.example asks whether you are 21 or older. Nothing else is shared.''} After a biometric or PIN check the secure element signs the session, where $\ms{DA}$ is the mdoc device-authentication structure:
-\[\tau=\Hash(\text{``OB-tr''}\concat o\concat\ms{rp}\concat n_V\concat epk_V\concat\Hash(\rho)),\qquad \sigma_D=\ms{Sign}(\sk_D,\ms{DA}(\tau)).\]
-\item[P5] \textbf{Proof.} The wallet computes the threshold date $T=\ms{thr}(d,a)$ and the nullifier $N=\Hash(\text{``OB-nul''}\concat s\concat\ms{rp}\concat d\concat i)$, then $\pi\leftarrow\ms{Prove}(C_{\ms{age}};x;w)$ with public input $x=(\ms{IS},d,T,\tau,\ms{rp},L,N)$.
-\item[P6] \textbf{Response.} The wallet returns $\ms{HPKE.Seal}(epk_V;\,\ms{aad}=\tau;\,(\pi,N))$ through the platform~\cite{rfc9180}.
-\item[P7] \textbf{Verification.} The verifier opens the response and recomputes $T$ and $\tau$ from its own session state, never from the message. It accepts if and only if $\ms{Verify}(h_C;x;\pi)=1$ and a single atomic step on its one shared store retires the live $n_V$ and inserts the unseen $N$ into $\ms{Seen}[d]$. It then discards $\pi$. The output is one bit.
+\item[P4] \textbf{Consent and binding.} The wallet shows:\newline \emph{``shop.example asks whether you are 21 or older. Nothing else is shared.''} After a biometric or PIN check the secure element signs the session, where $\ms{DA}$ is the mdoc device-authentication structure:
+\begin{gather*}\tau=\Hash(\text{``OB-tr''}\concat o\concat\ms{rp}\concat n_V\concat epk_V\concat\Hash(\rho)),\\ \sigma_D=\ms{Sign}(\sk_D,\ms{DA}(\tau)).\end{gather*}
+\item[P5] \textbf{Proof.} The wallet computes the threshold date \mbox{$T=\ms{thr}(d,a)$} and the nullifier $N=\Hash(\text{``OB-nul''}\concat s\concat\ms{rp}\concat d\concat i)$, then \mbox{$\pi\leftarrow\ms{Prove}(C_{\ms{age}};x;w)$} with public input \mbox{$x=(\ms{IS},d,T,\tau,\ms{rp},L,N)$}.
+\item[P6] \textbf{Response.} The wallet returns\newline $\ms{HPKE.Seal}(epk_V;\allowbreak\,\mbox{$\ms{aad}=\tau$};\allowbreak\,(\pi,N))$ through the platform~\cite{rfc9180}.
+\item[P7] \textbf{Verification.} The verifier opens the response and recomputes $T$ and $\tau$ from its own session state, never from the message. It accepts if and only if \mbox{$\ms{Verify}(h_C;x;\pi)=1$} and a single atomic step on its one shared store retires the live $n_V$ and inserts the unseen $N$ into $\ms{Seen}[d]$. It then discards $\pi$. The output is one bit.
 \end{description}
 
-\begin{figure}[!tb]
-\centering
-\includegraphics[width=\textwidth]{../figs/fig4_sequence.pdf}
-\caption{Presentation protocol. Only the shaded step touches the hardware key; the issuer does not appear. Domain tags are omitted.}
-\label{fig:seq}
-\end{figure}
-
-\runin{The threshold date.} $\ms{thr}(d,a)$ is the latest birth date that qualifies: the date $d$ with its year reduced by $a$, and 28~February when $d$ is 29~February and the target year is not a leap year. ISO dates of the form \code{YYYY-MM-DD} sort chronologically as byte strings, so ``aged at least $a$ on day $d$'' becomes a ten-byte comparison $\ms{DOB}\le T$ and the circuit needs no calendar arithmetic.
+\FigCircuit
+\runin{The threshold date.} $\ms{thr}(d,a)$ is the latest birth date that qualifies: the date $d$ with its year reduced by $a$, and 28~February when $d$ is 29~February and the target year is not a leap year. ISO dates of the form \code{YYYY-MM-DD} sort chronologically as byte strings, so ``aged at least $a$ on day $d$'' becomes a ten-byte comparison \mbox{$\ms{DOB}\le T$} and the circuit needs no calendar arithmetic.
 
 \subsection{What the proof says\label{sec:relation}}
 The proof $\pi$ shows that the wallet knows a witness $w=(\ms{MSO},\sigma_I,\pk_I,\ms{item}_{\ms{dob}},\ms{item}_{c},s,i,\pk_D,\sigma_D)$ that satisfies six constraints against the public input $x$ (Fig.~\ref{fig:circuit}):
 
-\begin{description}[leftmargin=2.05em,labelwidth=1.75em,labelsep=0.3em,itemsep=0.8pt,topsep=1pt,font=\sffamily\bfseries\color{navy}]
-\item[C1] \textbf{Issuer signature.} $\ms{ECDSA.Verify}(\pk_I,\Hash(\ms{MSO}),\sigma_I)=1$.
+\begin{description}[leftmargin=1.44em,labelwidth=1.18em,labelsep=0.26em,itemsep=0pt plus 0.7pt,topsep=1pt plus 1pt,font=\sffamily\bfseries\color{navy}]
+\item[C1] \textbf{Issuer signature.} \mbox{$\ms{ECDSA.Verify}(\pk_I,\Hash(\ms{MSO}),\sigma_I)=1$}.
 \item[C2] \textbf{Issuer hiding.} $\pk_I$ is one of the keys in $\ms{IS}$.
 \item[C3] \textbf{Validity.} $t_{\ms{from}}\le d\le t_{\ms{until}}$, both read from the $\ms{MSO}$.
-\item[C4] \textbf{Age predicate.} $\Hash(\ms{item}_{\ms{dob}})$ is the digest that the $\ms{MSO}$ lists for \code{birth\_date}, and the date in that item is $\le T$.
-\item[C5] \textbf{Holder binding.} $\ms{ECDSA.Verify}(\pk_D,\Hash(\ms{DA}(\tau)),\sigma_D)=1$ for the $\pk_D$ in the $\ms{MSO}$.
+\item[C4] \textbf{Age predicate.} $\Hash(\ms{item}_{\ms{dob}})$ is the digest that the $\ms{MSO}$ lists for \code{birth\_date}, and the date in that item is~\mbox{$\le T$}.
+\item[C5] \textbf{Holder binding.} For the $\pk_D$ in the $\ms{MSO}$,\newline \mbox{$\ms{ECDSA.Verify}(\pk_D,\Hash(\ms{DA}(\tau)),\sigma_D)=1$}.
 \item[C6] \textbf{Bounded reuse.} $\Hash(\ms{item}_{c})$ is the digest listed for \code{holder\_commitment}; its value equals $\Hash(\text{``OB-com''}\concat s)$; $N=\Hash(\text{``OB-nul''}\concat s\concat\ms{rp}\concat d\concat i)$; and $0\le i<L$.
 \end{description}
 
 C1, C3 and C5 are the checks of the deployed mdoc circuit~\cite{frigo}. C2 widens its single issuer key to a set, which makes the credential issuer-hiding~\cite{bobolz}. C4 replaces an equality test on an issuer-computed Boolean with a comparison on the hidden date. C6 is new to this setting: it is periodic $n$-times anonymous authentication~\cite{clonewars} in the hash-based form that zk-creds uses for rate limiting~\cite{zkcreds}.
 
-\begin{figure}[!tb]
-\centering
-\includegraphics[width=\textwidth]{../figs/fig5_circuit.pdf}
-\caption{The statement proved: public input left, witness right. An MSO tag marks each constraint that reads the signed object.}
-\label{fig:circuit}
-\end{figure}
-
 \subsection{Phase 3: lifecycle\label{sec:lifecycle}}
 \runin{Expiry and revocation.} A credential lives 30 days, which bounds any error or theft, and a stolen phone cannot present without the user check. For immediate revocation, an optional seventh constraint proves that the credential's identifier lies strictly between two adjacent entries of the issuer's signed, sorted revocation list~\cite{ts13}.
 
-\runin{Key rotation and compromise.} A new issuer-set version is logged. After a routine rotation verifiers accept the previous version for 24 more hours; after a compromise they drop it at once. Since no verifier runs on a tree head older than 24 hours, a compromised key is gone everywhere within a day, without touching any wallet.
+\runin{Key rotation and compromise.} A new issuer-set version is logged. After a routine rotation verifiers accept the previous version for 24 more hours; after a compromise they drop it at once. Since no verifier runs on a tree head older than 24 hours, a compromised key is gone everywhere within a day; no wallet is touched.
 
 \runin{Suite withdrawal.} A circuit found unsound is marked withdrawn in the log. Wallets and verifiers then refuse it and a patched suite with a new $h_C$ takes over, the response to findings like those of 2025~\cite{lfreviews}.
 
-\runin{Post-quantum migration.} Stage~0, in this design: hybrid key exchange on every channel and dual-signed tree heads, so recorded traffic and the trust root are already protected. Stage~1: issuers add an ML-DSA-65 signature beside the ECDSA one and a second suite verifies it; experimental ML-DSA circuits for this proof system were merged in October~2026~\cite{lfv2}. Stage~2: device binding moves to a post-quantum key when secure hardware offers one. The order follows exposure: issuer keys are public and move first; $\pk_D$ is hidden inside every proof.
+\runin{Post-quantum migration.} Stage~0, in this design: hybrid key exchange on every channel and dual-signed tree heads, so recorded traffic and the trust root are already protected. Stage~1: issuers add an ML-DSA-65 signature beside the ECDSA one and a second suite verifies it; experimental ML-DSA circuits for this proof system were merged in October~2026~\cite{lfv2}. Stage~2: device binding moves to a post-quantum key when secure hardware offers one. The order follows exposure: issuer keys are public and move first; $\pk_D$ is hidden inside every proof.\label{end:protocol}

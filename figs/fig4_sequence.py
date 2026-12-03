@@ -21,14 +21,13 @@ for key, name, ico, tcol in HEAD:
     light, base, dark = COL[key]
     w = 88
     x0 = max(2, min(x - w / 2, W - 2 - w))
-    f.line(x, TOP, x, H - 3, stroke=base, sw=0.8, opacity=0.55)
+    f.line(x, TOP, x, H - 3, stroke=mix(WHITE, base, 0.55), sw=0.8)
     f.shadow(x0, 2, w, TOP - 3, r=5, dy=1.0, spread=1.3, alpha=0.32, color=dark)
     if key == "SE":
-        fill = f.lin([(0, "#F6DE9C"), (0.5, GOLD_L), (1, "#D2A63C")])
+        fill = f.sheen([(0, "#F6DE9C"), (0.5, GOLD_L), (1, "#D2A63C")], strength=0.32, part=0.5)
     else:
-        fill = f.lin([(0, light), (0.5, base), (1, dark)])
+        fill = f.sheen([(0, light), (0.5, base), (1, dark)], strength=0.32, part=0.5)
     f.rect(x0, 2, w, TOP - 3, r=5, fill=fill, stroke=dark, sw=0.7)
-    f.gloss(x0, 2, w, TOP - 3, r=5, strength=0.32, part=0.5)
     tw = text_width(name, 7.4, 700)
     gx = x0 + (w - (tw + 13)) / 2
     f.icon(ico, gx, 5.6, s=10.5, color=tcol, sw=1.1)
@@ -110,8 +109,8 @@ note(338, 205.5, 146, ["recompute ~T~ and ~τ~ from own state;",
 bx, by = 312, 219.5
 f.arrow(338 - 1.5, by + 7, bx + 16.5, by + 7, stroke=PLUM_M, sw=1.4)
 f.shadow(bx, by, 14, 14, r=3, dy=0.9, spread=1.2, alpha=0.4, color=ORANGE_D)
-f.rect(bx, by, 14, 14, r=3, fill=f.lin([(0, ORANGE_L), (0.5, ORANGE), (1, ORANGE_D)]), stroke=ORANGE_D, sw=0.5)
-f.gloss(bx, by, 14, 14, r=3, strength=0.36, part=0.48)
+f.rect(bx, by, 14, 14, r=3, fill=f.sheen([(0, ORANGE_L), (0.5, ORANGE), (1, ORANGE_D)], strength=0.36, part=0.48),
+       stroke=ORANGE_D, sw=0.5)
 f.text(bx + 7, by + 10.8, "1", size=10, fill=WHITE, weight=700, anchor="middle")
 f.text(bx - 6, by + 5.6, "accept or reject", size=6.6, fill=INK, weight=600, anchor="end")
 f.text(bx - 6, by + 13.4, "one bit, nothing else", size=6.0, fill=MUTE, anchor="end")

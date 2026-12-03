@@ -2,25 +2,4 @@
 
 \sys{} trusts each party for one thing and treats it as hostile for everything else (Table~\ref{tab:trust}). Three assumptions that comparable designs make are removed outright. There is \emph{no trusted setup}, because the proof system is transparent (Section~\ref{sec:proofchoice}). There is \emph{no trusted verifier}, because the verifier never holds holder data. There is \emph{no online issuer}, because verification uses only public keys from the registry.
 
-\begin{table}[!tb]
-\caption{Trust assumptions, their limits, and the consequence if an assumption fails.}
-\label{tab:trust}
-\tablefont
-\begin{tabularx}{\textwidth}{@{}L{0.5cm}L{2.15cm}L{4.85cm}L{4.0cm}Y@{}}
-\toprulec
-\thd{ID} & \thd{Party} & \thd{Trusted for} & \thd{Not trusted for} & \thd{If the assumption fails}\\
-\midrulec
-\key{A1} & Issuer & Correct identity proofing and birth date; keeping its signing key in an HSM & Privacy: it may log issuance and collude with verifiers & False credentials until its key leaves the issuer set. No loss of privacy\\ \rowrule
-\key{A2} & Secure hardware and OS & A non-exportable device key; user verification before each signature; truthful key attestation & Protecting a rooted phone & A rooted phone can automate signatures, capped at $L$ per verifier per day (R6)\\ \rowrule
-\key{A3} & Wallet app & Handling the credential and seed honestly for the holder & Anything toward the verifier: the proof is checked, never trusted & Only the holder's own data is exposed. Soundness holds against a malicious wallet\\ \rowrule
-\key{A4} & Verifier & Enforcing its own access decision & Privacy and honest requests; it may collude with verifiers and issuers & It still learns one bit per presentation. The wallet refuses over-asking (R7)\\ \rowrule
-\key{A5} & Browser and OS mediation & Reporting the true calling origin; running the proximity check & Reading the response, which is sealed to the verifier & Sessions on that device can be relayed. Other devices are unaffected\\ \rowrule
-\key{A6} & Trust registry & Availability; each authority, for the entries it signs (issuer sets, registrations, suites, policy) & Rewriting or hiding entries: the log is append-only, dual-signed and witness-cosigned & A wrong entry is public and attributable, not prevented; witnesses catch equivocation\\ \rowrule
-\key{A7} & Network & Nothing & Everything: a Dolev--Yao attacker who also records traffic & Covered by design (Section~\ref{sec:threats})\\ \rowrule
-\key{A8} & Cryptography & ECDSA P-256 is unforgeable; SHA-256 is collision-resistant and a sound Fiat--Shamir oracle; the argument is sound~\cite{cascudo}; X25519 \emph{or} ML-KEM-768 holds & ECDSA against a quantum computer & Migration path in Section~\ref{sec:lifecycle}\\ \rowrule
-\key{A9} & Clocks & Wallet and verifier agree on the calendar date & Sub-day precision & A presentation at midnight fails once and is retried\\
-\botrulec
-\end{tabularx}
-\end{table}
-
 \runin{Out of scope.} Coercion of the holder; the quality of the issuer's identity proofing; traffic analysis at the IP layer; and an adult who stands next to a minor and presents for them. No cryptography separates that last case from an adult buying on a minor's behalf, and the EU threat model accepts the same limit~\cite{euav}.

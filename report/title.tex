@@ -1,65 +1,108 @@
-\begin{titlepage}
+% ---------------------------------------------------------------
+%  Title page: masthead, title, opening figure, abstract, map of the grading criteria
+% ---------------------------------------------------------------
+\onecolumn
 \thispagestyle{empty}
-\newgeometry{left=1.15in,right=1.15in,top=1.0in,bottom=0.85in}
-\begin{flushleft}
-{\sffamily\fontsize{8.4}{10}\selectfont\color{mute}\addfontfeature{LetterSpace=6.0}%
-CS-GY 6903 APPLIED CRYPTOGRAPHY\hspace{0.9em}·\hspace{0.9em}NYU TANDON SCHOOL OF ENGINEERING\hspace{0.9em}·\hspace{0.9em}FALL 2026}
+\begingroup
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\raggedright
+\enlargethispage{24pt}
+\vspace*{-20pt}
+% ---- masthead
+{\color{navy}\hrule height 1.5pt}
+\vspace{6pt}
+{\sffamily\fontsize{7.9}{10}\selectfont\color{navy}\addfontfeature{LetterSpace=8.0}%
+\textbf{CS-GY 6903 APPLIED CRYPTOGRAPHY}\hfill NYU TANDON SCHOOL OF ENGINEERING\hfill FALL 2026\par}
+\vspace{5pt}
+{\color{navy}\hrule height 0.5pt}
 
-\vspace{0.95in}
+\vspace{29pt}
 
-% emblem: eight bits, one disclosed
+% ---- title, with the emblem: eight bits, one disclosed
+\begin{minipage}[b]{0.6\textwidth}\raggedright
+{\displayserif\fontsize{66}{64}\selectfont\color{navy}\addfontfeature{LetterSpace=0.8}ONE BIT\par}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.38\textwidth}\raggedleft
 \begin{tikzpicture}[x=1pt,y=1pt]
-  \foreach \k in {0,...,6} {\draw[navy,line width=1.0pt] (\k*21,0) rectangle ++(13.5,13.5);}
-  \fill[orange] (7*21,0) rectangle ++(13.5,13.5);
-  \draw[orange,line width=1.0pt] (7*21,0) rectangle ++(13.5,13.5);
-\end{tikzpicture}
+  \foreach \k in {0,...,6} {\draw[navy,line width=1.2pt] (\k*23.5,0) rectangle ++(15.5,15.5);}
+  \fill[orange] (7*23.5,0) rectangle ++(15.5,15.5);
+  \draw[orange,line width=1.2pt] (7*23.5,0) rectangle ++(15.5,15.5);
+\end{tikzpicture}\par\vspace{1.5pt}
+\end{minipage}
 
-\vspace{0.30in}
+\vspace{12pt}
 
-{\displayserif\fontsize{58}{60}\selectfont\color{navy}\addfontfeature{LetterSpace=1.5}ONE BIT\par}
+{\displaylight\fontsize{23}{27.5}\selectfont\color{navy}Proving ``21 or older'' and nothing else\par}
 
-\vspace{0.20in}
+\vspace{7pt}
 
-{\displaylight\fontsize{21}{26}\selectfont\color{navy}Proving ``21 or older'' and nothing else\par}
+{\sffamily\fontsize{11.4}{14.5}\selectfont\color{mute}A zero-knowledge age-proof architecture on hardware-bound government credentials\par}
 
-\vspace{0.12in}
+\vspace{13pt}
 
-{\sffamily\fontsize{11.6}{15}\selectfont\color{mute}A zero-knowledge age-proof architecture on hardware-bound government credentials\par}
+{\sffamily\fontsize{10.8}{13}\selectfont\textcolor{navy}{\bfseries Pavlos Giannakis}\hspace{1.0em}%
+{\fontsize{8.9}{13}\selectfont\color{mute}Individual project\hspace{0.6em}·\hspace{0.6em}December 2026}\par}
 
-\vspace{0.30in}
-{\color{navy}\rule{\linewidth}{0.8pt}}
-\vspace{0.10in}
+\vspace{17pt}
 
-{\sffamily\fontsize{9.4}{12.5}\selectfont\color{ink}%
-\textbf{\color{navy}Project}\hspace{0.8em}Cryptographic System Design and Architecture (End-to-End Security Design)\\
-\textbf{\color{navy}Scenario}\hspace{0.8em}6, Self-Sovereign Identity (SSI)\par}
+% ---- opening figure
+\includegraphics[width=\textwidth]{../figs/fig1_disclosure.pdf}\par
+\vspace{1pt}
+\begin{minipage}{\textwidth}
+\captionsetup{type=figure}
+\caption{What the verifier holds after one age check, under three designs. Only the last leaves it nothing that identifies or links the holder.}
+\label{fig:learn}
+\end{minipage}\par
 
-\vspace{0.34in}
+\vspace{11pt}
+{\color{navy}\hrule height 0.5pt}
+\vspace{10pt}
 
-{\fontsize{10.2}{14.6}\selectfont\color{ink}
-\textbf{Abstract.} A person who shows an identity document to buy a bottle of wine online reveals a name, an address, an exact birth date and a document number in order to answer a yes-or-no question. \sys{} answers the question with one bit. A wallet on the holder's phone turns an ISO/IEC~18013-5 mobile driving licence, signed with ECDSA, extended by one item and bound to a key in the phone's secure hardware, into a zero-knowledge proof that the holder's birth date lies on or before a threshold date. The verifier learns that the predicate holds. It learns neither the birth date, nor the issuer, nor any value that links two presentations. The design adds four mechanisms that the systems deployed in 2025 and 2026 leave out: a date predicate computed inside the proof, issuer hiding, a rate limit on anonymous presentations, and verifier authorisation. It needs no trusted setup, and its session-binding, reuse and unlinkability properties are machine-checked in a symbolic model.\par}
+% ---- abstract (left) and the facts of the project (right)
+\begin{minipage}[t]{0.64\textwidth}
+{\sffamily\bfseries\fontsize{8}{10}\selectfont\color{navy}\addfontfeature{LetterSpace=9.0}ABSTRACT\par}
+\vspace{4.5pt}
+{\fontsize{9.8}{12.6}\selectfont
+A person who shows an identity document to buy a bottle of wine online reveals a name, an address, an exact birth date and a document number in order to answer a yes-or-no question. \sys{} answers the question with one bit. A wallet on the holder's phone turns an ISO/IEC~18013-5 mobile driving licence, signed with ECDSA, extended by one item and bound to a key in the phone's secure hardware, into a zero-knowledge proof that the holder's birth date lies on or before a threshold date. The verifier learns that the predicate holds. It learns neither the birth date, nor the issuer, nor any value that links two presentations. The design adds four mechanisms that the systems deployed in 2025 and 2026 leave out: a date predicate computed inside the proof, issuer hiding, a rate limit on anonymous presentations, and verifier authorisation. It needs no trusted setup, and its session-binding, reuse and unlinkability properties are machine-checked in a symbolic model.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.325\textwidth}\raggedright
+\sffamily\fontsize{8.4}{10.9}\selectfont
+{\bfseries\fontsize{8}{10}\selectfont\color{navy}\addfontfeature{LetterSpace=9.0}PROJECT\par}
+\vspace{3pt}
+Cryptographic System Design and Architecture (End-to-End Security Design)\par
+\vspace{1.5pt}
+Scenario 6, Self-Sovereign Identity (SSI)\par
+\vspace{9pt}
+{\bfseries\fontsize{8}{10}\selectfont\color{navy}\addfontfeature{LetterSpace=9.0}GRADING CRITERIA, BY PAGES\par}
+\vspace{1.5pt}
+% first and last page of each criterion, its tables and figures included
+\newcommand{\pp}[2]{\ifnum\getpagerefnumber{#1}=\getpagerefnumber{#2} \pageref{#1}\else\pageref{#1}--\pageref{#2}\fi}%
+\begin{tabularx}{\linewidth}{@{}l@{\hspace{0.6em}}Y@{\hspace{0.5em}}r@{}}
+\arrayrulecolor{navy}\specialrule{0.5pt}{1pt}{3pt}
+\textcolor{keyorange}{\bfseries 1} & System overview and requirements & \pp{sec:overview}{tab:req}\\
+\textcolor{keyorange}{\bfseries 2} & Trust assumptions & \pp{sec:trust}{tab:trust}\\
+\textcolor{keyorange}{\bfseries 3} & Threat model and attack mitigation & \pp{sec:threats}{tab:threats}\\
+\textcolor{keyorange}{\bfseries 4} & Architecture and protocol workflow & \pp{sec:protocol}{end:protocol}\\
+\textcolor{keyorange}{\bfseries 5} & Primitives and mechanism selection & \pp{sec:crypto}{end:crypto}\\
+\textcolor{keyorange}{\bfseries 6} & Security analysis and validation & \pp{sec:analysis}{end:analysis}\\
+\textcolor{keyorange}{\bfseries 7} & Design process reflection & \pp{fig:process}{end:reflection}\\
+ & References & \pageref{sec:refs}\\
+\end{tabularx}
+\end{minipage}\par
 
-\vfill
-
-{\sffamily\fontsize{8.3}{10.6}\selectfont
-\begin{tabularx}{\linewidth}{@{}>{\hsize=0.9\hsize}Y@{\hspace{0.8em}}r@{\hspace{2.0em}}>{\hsize=1.1\hsize}Y@{\hspace{0.8em}}r@{}}
-\multicolumn{4}{@{}l}{\textbf{\color{navy}Where each grading criterion is addressed}}\\[2pt]
-\arrayrulecolor{navy}\specialrule{0.6pt}{1pt}{3.5pt}
-1\hspace{0.6em}System Overview and Security Requirements & p.\,\pageref{sec:overview} &
-5\hspace{0.6em}Cryptographic Primitives and Mechanism Selection & p.\,\pageref{sec:crypto}\\[1.5pt]
-2\hspace{0.6em}Trust Assumptions & p.\,\pageref{sec:trust} &
-6\hspace{0.6em}Security Analysis and Design Validation & p.\,\pageref{sec:analysis}\\[1.5pt]
-3\hspace{0.6em}Threat Model and Attack Mitigation & p.\,\pageref{sec:threats} &
-7\hspace{0.6em}Design Process Reflection: AI-Assisted, Human-in-the-Loop & p.\,\pageref{sec:reflection}\\[1.5pt]
-4\hspace{0.6em}End-to-End Architecture and Protocol Workflow & p.\,\pageref{sec:protocol} &
-\hphantom{7}\hspace{0.6em}References & p.\,\pageref{sec:refs}\\
-\end{tabularx}}
-
-\vspace{0.3in}
-
-{\sffamily\fontsize{11.5}{14}\selectfont\color{navy}\textbf{Pavlos Giannakis}\par}
-\vspace{2pt}
-{\sffamily\fontsize{9}{12}\selectfont\color{mute}Individual project\hspace{0.7em}·\hspace{0.7em}December 2026\par}
-\end{flushleft}
-\end{titlepage}
-\restoregeometry
+\vspace{11pt}
+% ---- the design in five numbers; every one is established in the body of the report
+{\color{navy}\hrule height 0.5pt}
+\vspace{9pt}
+\newcommand{\keyfig}[3][navy]{\begin{minipage}[t]{0.176\textwidth}\raggedright
+  {\displayserif\fontsize{22}{23}\selectfont\leavevmode\color{#1}#2\par}\vspace{3pt}
+  {\sffamily\fontsize{8.1}{9.9}\selectfont #3\par}\end{minipage}}
+\newcommand{\keysep}{\hfill{\color{navy}\vrule width 0.4pt height 17pt depth 24pt}\hfill}
+\noindent\keyfig[orange]{1 bit}{is all the verifier learns per age check}\keysep
+\keyfig{0}{trusted setup or online issuer}\keysep
+\keyfig{15}{attacks analysed, seven from the brief}\keysep
+\keyfig{18}{ProVerif models; 7~properties proved}\keysep
+\keyfig{16.2 bn}{date cases checked, no mismatch}\par
+\vspace{8pt}
+{\color{navy}\hrule height 1.5pt}
+\endgroup
+\clearpage

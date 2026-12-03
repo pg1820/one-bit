@@ -17,8 +17,8 @@ def tile(cx, role, ico):
     light, base, dark = HUES[role]
     x, y = cx - TS / 2, TY
     f.shadow(x, y, TS, TS, r=5.5, dy=1.0, spread=1.4, alpha=0.36, color=dark)
-    f.rect(x, y, TS, TS, r=5.5, fill=f.lin([(0, light), (0.5, base), (1, dark)]), stroke=dark, sw=0.6)
-    f.gloss(x, y, TS, TS, r=5.5, strength=0.34, part=0.5)
+    f.rect(x, y, TS, TS, r=5.5, fill=f.sheen([(0, light), (0.5, base), (1, dark)], strength=0.34, part=0.5),
+           stroke=dark, sw=0.6)
     f.icon(ico, x + 4.5, y + 4.5, s=14, color=WHITE, sw=1.25)
 
 

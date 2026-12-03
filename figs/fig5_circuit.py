@@ -54,10 +54,10 @@ def pin(side, y):
     """A gold pin on the edge of the chip, with a short trace to the constraint tile."""
     g = f.lin([(0, GOLD_L), (1, GOLD_D)])
     if side == "L":
-        f.line(CX + 1.0, y, CX + 8, y, stroke=GOLD_L, sw=0.45, opacity=0.75)
+        f.line(CX + 1.0, y, CX + 8, y, stroke=mix(NAVY_M, GOLD_L, 0.75), sw=0.45)
         f.rect(CX - 3.4, y - 1.45, 4.6, 2.9, r=0.9, fill=g, stroke=GOLD_D, sw=0.3)
     else:
-        f.line(CX + CW - 8, y, CX + CW - 1.0, y, stroke=GOLD_L, sw=0.45, opacity=0.75)
+        f.line(CX + CW - 8, y, CX + CW - 1.0, y, stroke=mix(NAVY_M, GOLD_L, 0.75), sw=0.45)
         f.rect(CX + CW - 1.2, y - 1.45, 4.6, 2.9, r=0.9, fill=g, stroke=GOLD_D, sw=0.3)
 
 
@@ -66,16 +66,15 @@ def mso_tab(xr, yc, on_dark=True):
     w, h = 17.5, 8.2
     f.rect(xr - w, yc - h / 2, w, h, r=2.2, fill=f.lin([(0, ORANGE_L), (0.5, ORANGE), (1, ORANGE_D)]),
            stroke=ORANGE_D, sw=0.4)
-    f.text(xr - w / 2, yc + 1.95, "MSO", size=5.4, fill=WHITE, weight=700, anchor="middle", spacing="0.25")
+    f.text(xr - w / 2, yc + 2.2, "MSO", size=6.2, fill=WHITE, weight=700, anchor="middle", spacing="0.15")
 
 
 # =============================== the chip ===============================
 ch = BOT - TOP
 f.shadow(CX, TOP, CW, ch, r=7, dy=1.4, spread=2.0, alpha=0.38, color=NAVY_D)
-f.rect(CX, TOP, CW, ch, r=7, fill=f.lin([(0, "#21447C"), (0.55, NAVY_M), (1, NAVY_D)], 0, 0, 1, 1),
+f.rect(CX, TOP, CW, ch, r=7, fill=f.lin([(0, mix("#21447C", WHITE, 0.10)), (0.55, NAVY_M), (1, NAVY_D)], 0, 0, 1, 1),
        stroke=NAVY_D, sw=0.7)
-f.gloss(CX, TOP, CW, ch, r=7, strength=0.13, part=0.32)
-f.rect(CX + 0.9, TOP + 0.9, CW - 1.8, ch - 1.8, r=6.2, stroke=NAVY_L, sw=0.45, opacity=0.7)
+f.rect(CX + 0.9, TOP + 0.9, CW - 1.8, ch - 1.8, r=6.2, stroke=mix(NAVY_M, NAVY_L, 0.7), sw=0.45)
 f.icon("chip", CX + 8, TOP + 5.4, s=12, color=GOLD_L, sw=1.1)
 tw = f.caps(CX + 24.5, TOP + 14.4, "Circuit", fill=GOLD_L, size=6.4)
 f.text(CX + 24.5 + tw + 3.5, TOP + 14.6, "~C~_{age}", size=7.8, fill=WHITE)
@@ -114,7 +113,7 @@ late = []
 for k, (sym, desc, targets) in enumerate(PUB):
     yc = R0 + pitch_p * (k + 0.5)
     if k:
-        f.line(LX + 6, R0 + pitch_p * k, LX + LW - 6, R0 + pitch_p * k, stroke=PLUM_L, sw=0.4, opacity=0.8)
+        f.line(LX + 6, R0 + pitch_p * k, LX + LW - 6, R0 + pitch_p * k, stroke=mix("#FCF7FC", PLUM_L, 0.8), sw=0.4)
     f.text(LX + 8, yc + 2.4, sym, size=7.1, fill=PLUM_D, weight=600)
     f.text(LX + 23, yc + 2.3, desc, size=6.3, fill=INK)
     for t, off, xc in targets:
@@ -146,7 +145,7 @@ PRV = [("MSO", "signed security object", []),
 for k, (sym, desc, targets) in enumerate(PRV):
     yc = yw[k]
     if k:
-        f.line(RX + 6, R0 + pitch_w * k, RX + RW - 6, R0 + pitch_w * k, stroke=ORANGE_L, sw=0.4, opacity=0.8)
+        f.line(RX + 6, R0 + pitch_w * k, RX + RW - 6, R0 + pitch_w * k, stroke=mix("#FFF9F2", ORANGE_L, 0.8), sw=0.4)
     if sym == "MSO":
         mso_tab(RX + 9 + 17.5, yc)
     else:
@@ -178,8 +177,8 @@ f.line(x, oy + 3.6, x, oy + 12.9, stroke=ORANGE_L, sw=0.6)
 x += 7
 x += f.text(x, oy + 10.9, parts[1][0], size=6.8, fill=INK) + 3.2
 f.shadow(x, oy + 3.5, 9.5, 9.5, r=2.2, dy=0.6, spread=0.9, alpha=0.36, color=ORANGE_D)
-f.rect(x, oy + 3.5, 9.5, 9.5, r=2.2, fill=f.lin([(0, ORANGE_L), (0.5, ORANGE), (1, ORANGE_D)]), stroke=ORANGE_D, sw=0.4)
-f.gloss(x, oy + 3.5, 9.5, 9.5, r=2.2, strength=0.36, part=0.48)
+f.rect(x, oy + 3.5, 9.5, 9.5, r=2.2, fill=f.sheen([(0, ORANGE_L), (0.5, ORANGE), (1, ORANGE_D)], strength=0.36, part=0.48),
+       stroke=ORANGE_D, sw=0.4)
 f.text(x + 4.75, oy + 10.9, "1", size=7.4, fill=WHITE, weight=700, anchor="middle")
 x += 9.5 + 4.2
 f.text(x, oy + 10.9, parts[2][0], size=6.8, fill=INK)

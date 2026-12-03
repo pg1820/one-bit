@@ -9,12 +9,12 @@ N_DRAFT, N_LATE, N_AUDIT = (sys.argv[1:4] + ["8", "3", "7"][len(sys.argv[1:4]):]
 WORDS = {"6": "six", "7": "seven", "8": "eight"}
 AUDIT_W = WORDS.get(N_AUDIT, N_AUDIT)
 
-W, H = 486, 103.5
+W, H = 486, 107
 f = Fig(W, H)
 
 X0 = 43.0               # first card
 CW_, STEP = 64.3, 34.34
-Y_A, Y_B, CH = 5, 55, 37
+Y_A, Y_B, CH = 8, 58.5, 37
 LEAD = 7.2
 SIZE = 6.0
 INNER = CW_ - 7.5 - 3.0  # room for a line of text inside a card
@@ -38,7 +38,7 @@ def step(n, lane, lines, accent=None, dashed=False):
         f.group_close()
         f.rect(x, y, CW_, CH, r=4, stroke=bar[1] if accent else base, sw=0.9)
     # the step number sits on the top edge of the card, clear of the text
-    f.ring(x + 9.5, y, n, color=bar[2] if accent else dark, r=4.2, size=5.9)
+    f.ring(x + 8.4, y - 2.2, n, color=bar[2] if accent else dark, r=5.0, size=6.2)
     y0 = y + (CH - LEAD * len(lines)) / 2 + 6.3
     for k, s in enumerate(lines):
         wline = text_width(s, SIZE, 600 if k == 0 else 400)
@@ -60,7 +60,7 @@ steps = [
     ("B", ["Builds a verifier", "and the prover:", "18 models,", f"{N_LATE} corrections"], None, False),
     ("A", ["Has a second AI", "agent audit the", "finished report"], HUMAN, False),
     ("B", [f"Tests the {AUDIT_W}", "audit points in", "the text; corrects", f"all {AUDIT_W}"], None, False),
-    ("A", ["Submits the", "report and", "answers for it"], None, False),
+    ("A", ["Has the pages", "reset for print;", "submits and", "answers for it"], HUMAN, False),
 ]
 xs = []
 for n, (lane, lines, accent, dashed) in enumerate(steps, start=1):
@@ -68,7 +68,7 @@ for n, (lane, lines, accent, dashed) in enumerate(steps, start=1):
 
 # hand-offs: straight down or up through the strip where two consecutive cards overlap
 for n in range(1, len(steps)):
-    xa = xs[n - 1] + STEP + (CW_ - STEP) / 2
+    xa = xs[n - 1] + STEP + (CW_ - STEP) / 2 + 2.2      # clear of the step number on the card below
     lane = steps[n - 1][0]
     dashed = steps[n - 1][3]
     col = (ORANGE_D if steps[n - 1][2] else NAVY_M) if lane == "A" else TAUPE_D

@@ -8,7 +8,8 @@ f = Fig(W, H)
 
 def dark_panel(x, y, w, h, top, mid, deep, rim, wave=None):
     f.shadow(x, y, w, h, r=6, dy=1.3, spread=1.9, alpha=0.36, color=deep)
-    f.rect(x, y, w, h, r=6, fill=f.lin([(0, top), (0.55, mid), (1, deep)], 0, 0, 1, 1), stroke=deep, sw=0.7)
+    f.rect(x, y, w, h, r=6, fill=f.lin([(0, mix(top, WHITE, 0.10)), (0.55, mid), (1, deep)], 0, 0, 1, 1),
+           stroke=deep, sw=0.7)
     if wave:
         cid = f.clip_rect(x, y, w, h, 6)
         f.group_open(clip=cid)
@@ -18,18 +19,17 @@ def dark_panel(x, y, w, h, top, mid, deep, rim, wave=None):
                 xx = x - 4 + i * (w + 8) / 60
                 yy = y + 4 + j * 7.6 + 5.0 * math.sin(i / 60 * 2 * math.pi * 1.7 + j * 0.6)
                 pts.append(f"{xx:.1f},{yy:.1f}")
-            f.path("M" + " L".join(pts), stroke=wave, sw=0.32, opacity=0.16)
+            f.path("M" + " L".join(pts), stroke=mix(mid, wave, 0.16), sw=0.32)
         f.group_close()
-    f.gloss(x, y, w, h, r=6, strength=0.12, part=0.4)
-    f.rect(x + 0.9, y + 0.9, w - 1.8, h - 1.8, r=5.2, stroke=rim, sw=0.45, opacity=0.7)
+    f.rect(x + 0.9, y + 0.9, w - 1.8, h - 1.8, r=5.2, stroke=mix(mid, rim, 0.7), sw=0.45)
 
 
-def inset(x, y, w, h, deep, rim):
-    f.rect(x, y, w, h, r=3.5, fill=deep, stroke=rim, sw=0.4, opacity=0.9)
+def inset(x, y, w, h, deep, rim, bg):
+    f.rect(x, y, w, h, r=3.5, fill=mix(bg, deep, 0.9), stroke=mix(bg, rim, 0.9), sw=0.4)
 
 
 # =============== trust registry (top centre, gold) ===============
-RX, RY, RW, RH = 163, 3, 160, 40
+RX, RY, RW, RH = 156, 3, 174, 40
 f.card(RX, RY, RW, RH, r=5, fill=f.lin([(0, WHITE), (1, "#FBF1D6")]), stroke=GOLD, sw=1.0, shadow_color=GOLD_D)
 f.group_open(clip=f.clip_rect(RX, RY, RW, RH, 5))
 f.rect(RX, RY, RW, 2.8, r=0, fill=f.lin([(0, GOLD_L), (1, GOLD_D)], 0, 0, 1, 0))
@@ -50,7 +50,7 @@ f.caps(IX + 25, IY + 12.6, "Issuer I", fill=GOLD_L, size=6.4)
 f.text(IX + 25, IY + 20.8, "trusted for attributes only", size=5.7, fill=LAB_N, italic=True)
 f.text(IX + 9, IY + 35.2, "Motor-vehicle agency or", size=6.7, fill=WHITE)
 f.text(IX + 9, IY + 43.6, "national identity provider", size=6.7, fill=WHITE)
-inset(IX + 8, IY + 53, IW - 16, 30, NAVY_D, NAVY_L)
+inset(IX + 8, IY + 53, IW - 16, 30, NAVY_D, NAVY_L, NAVY_M)
 f.icon("key", IX + 13, IY + 61.5, s=11, color=GOLD_L, sw=1.1)
 f.text(IX + 28, IY + 65.4, "HSM", size=6.8, fill=WHITE, weight=700)
 f.text(IX + 28, IY + 74.6, "signing key sk_{I}", size=6.5, fill=LAB_N)
@@ -61,13 +61,14 @@ f.caps(PX + 4, PY - 4.8, "Holder's phone", fill=ORANGE_D, size=6.2)
 f.shadow(PX, PY, PW_, PH, r=13, dy=1.6, spread=2.2, alpha=0.40, color=NAVY_D)
 f.rect(PX, PY, PW_, PH, r=13, fill=f.lin([(0, "#3A3F4A"), (0.5, "#1B1E25"), (1, "#0B0C10")], 0, 0, 1, 1),
        stroke="#05060A", sw=0.7)
-f.rect(PX + 0.9, PY + 0.9, PW_ - 1.8, PH - 1.8, r=12.2, stroke="#8A919E", sw=0.4, opacity=0.6)
+f.rect(PX + 0.9, PY + 0.9, PW_ - 1.8, PH - 1.8, r=12.2, stroke=mix("#1B1E25", "#8A919E", 0.6), sw=0.4)
 SX, SY, SW_, SH = PX + 4.2, PY + 4.2, PW_ - 8.4, PH - 8.4
 f.rect(SX, SY, SW_, SH, r=9.5, fill=f.lin([(0, WHITE), (1, "#FFF3E6")]), stroke="#05060A", sw=0.5)
 f.rect(PX + PW_ / 2 - 11, SY + 3.2, 22, 4.4, r=2.2, fill="#0B0C10")
 # wallet
 WX, WY, WW, WH = SX + 6, SY + 12.5, SW_ - 12, 47
-f.card(WX, WY, WW, WH, r=4.5, fill=WHITE, stroke=ORANGE, sw=1.0, spread=1.2, alpha=0.22, shadow_color=ORANGE_D)
+f.card(WX, WY, WW, WH, r=4.5, fill=WHITE, stroke=ORANGE, sw=1.0, spread=1.2, alpha=0.22, shadow_color=ORANGE_D,
+       bg="#FFFAF4")
 f.group_open(clip=f.clip_rect(WX, WY, WW, WH, 4.5))
 f.rect(WX, WY, WW, 2.8, r=0, fill=f.lin([(0, ORANGE_L), (1, ORANGE_D)], 0, 0, 1, 0))
 f.group_close()
@@ -79,13 +80,13 @@ f.text(WX + 7, WY + 33.4, "holder seed ~s~", size=6.5, fill=INK)
 f.text(WX + 7, WY + 41.6, "zero-knowledge prover", size=6.5, fill=INK)
 # secure hardware
 HX, HY, HW, HH = SX + 6, WY + WH + 13, SW_ - 12, 36
-f.shadow(HX, HY, HW, HH, r=4.5, dy=1.0, spread=1.3, alpha=0.30, color=GOLD_D)
-f.rect(HX, HY, HW, HH, r=4.5, fill=f.lin([(0, "#F6DE9C"), (0.5, GOLD_L), (1, "#D2A63C")]), stroke=GOLD_D, sw=0.8)
-f.gloss(HX, HY, HW, HH, r=4.5, strength=0.4, part=0.45)
+f.shadow(HX, HY, HW, HH, r=4.5, dy=1.0, spread=1.3, alpha=0.30, color=GOLD_D, bg="#FFF5EA")
+f.rect(HX, HY, HW, HH, r=4.5, fill=f.sheen([(0, "#F6DE9C"), (0.5, GOLD_L), (1, "#D2A63C")], strength=0.4, part=0.45),
+       stroke=GOLD_D, sw=0.8)
 f.icon("chip", HX + 5, HY + 4.5, s=12.5, color=NAVY_D, sw=1.1)
 f.text(HX + 21, HY + 12.6, "Secure hardware", size=7.0, fill=NAVY_D, weight=700)
-f.text(HX + 7, HY + 22.8, "device key sk_{D}, never exported;", size=5.9, fill=NAVY_D)
-f.text(HX + 7, HY + 30.4, "signs only after a user check", size=5.9, fill=NAVY_D)
+f.text(HX + 5.2, HY + 22.8, "device key sk_{D}, never exported;", size=5.9, fill=NAVY_D)
+f.text(HX + 5.2, HY + 30.4, "signs only after a user check", size=5.9, fill=NAVY_D)
 # step 4 between wallet and secure hardware
 f.arrow(WX + 22, WY + WH + 1.2, WX + 22, HY - 1.2, stroke=ORANGE_D, sw=1.2, both=True)
 f.ring(WX + 35, WY + WH + 6.5, 4, color=ORANGE_D, r=4.6, size=6.4)
@@ -98,11 +99,11 @@ dark_panel(VX, VY, VW, VH, "#74397A", PLUM, PLUM_D, PLUM_L, wave=GOLD_L)
 f.icon("server", VX + 8, VY + 6.5, s=12.5, color=GOLD_L, sw=1.15)
 f.caps(VX + 25, VY + 12.6, "Verifier domain", fill=GOLD_L, size=6.4)
 f.text(VX + 25, VY + 20.8, "not trusted for privacy", size=5.7, fill=LAB_P, italic=True)
-inset(VX + 8, VY + 27, VW - 16, 25, PLUM_D, PLUM_L)
+inset(VX + 8, VY + 27, VW - 16, 25, PLUM_D, PLUM_L, PLUM)
 f.icon("browser", VX + 12.5, VY + 32.5, s=11, color=GOLD_L, sw=1.05)
 f.text(VX + 27, VY + 37.4, "Browser or app", size=6.8, fill=WHITE, weight=700)
 f.text(VX + 27, VY + 46.0, "reports the origin ~o~", size=6.2, fill=LAB_P)
-inset(VX + 8, VY + 58, VW - 16, 27, PLUM_D, PLUM_L)
+inset(VX + 8, VY + 58, VW - 16, 27, PLUM_D, PLUM_L, PLUM)
 f.icon("check", VX + 13, VY + 65.5, s=10, color=GOLD_L, sw=1.4)
 f.text(VX + 27, VY + 68.6, "Verifier V", size=6.8, fill=WHITE, weight=700)
 f.text(VX + 27, VY + 77.6, "checks the proof", size=6.2, fill=LAB_P)
@@ -140,8 +141,8 @@ f.text(PX + PW_ + 8, y5 + 9.4, "no attribute inside", size=5.9, fill=MUTE)
 bx, by = VX + VW - 22, VY + VH + 14
 f.arrow(bx + 7, VY + VH + 1.5, bx + 7, by - 1.5, stroke=PLUM, sw=1.4)
 f.shadow(bx, by, 14, 14, r=3, dy=0.9, spread=1.2, alpha=0.4, color=ORANGE_D)
-f.rect(bx, by, 14, 14, r=3, fill=f.lin([(0, ORANGE_L), (0.5, ORANGE), (1, ORANGE_D)]), stroke=ORANGE_D, sw=0.5)
-f.gloss(bx, by, 14, 14, r=3, strength=0.36, part=0.48)
+f.rect(bx, by, 14, 14, r=3, fill=f.sheen([(0, ORANGE_L), (0.5, ORANGE), (1, ORANGE_D)], strength=0.36, part=0.48),
+       stroke=ORANGE_D, sw=0.5)
 f.text(bx + 7, by + 10.8, "1", size=10, fill=WHITE, weight=700, anchor="middle")
 f.ring(bx - 9, by + 7, 6, color=PLUM)
 f.text(bx - 17.5, by + 5.4, "accept or reject:", size=6.3, fill=INK, anchor="end")

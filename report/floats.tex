@@ -1,0 +1,237 @@
+% ---------------------------------------------------------------
+%  Figures and tables that span both columns. Each is a macro, so that the place where it is
+%  declared (one page before the page whose top it takes) can be chosen in the section files.
+% ---------------------------------------------------------------
+\newcommand{\TabReq}{%
+\begin{table*}[!t]
+\caption{Security requirements. C1 to C6 are the constraints of the proof (Section~\ref{sec:relation}); P1 to P7 are protocol steps (Section~\ref{sec:present}).}
+\label{tab:req}
+\tablefont
+\begin{tabularx}{\textwidth}{@{}L{0.55cm}L{2.8cm}Y L{2.0cm}L{4.0cm}@{}}
+\toprulec
+\thd{ID} & \thd{Requirement} & \thd{The system guarantees that\,\dots} & \thd{Property} & \thd{Enforced by}\\
+\midrulec
+\key{R1} & Predicate soundness & the verifier accepts only if an unexpired credential from an accepted issuer has a birth date on or before $T$ & Integrity, authentication & C1 to C4; knowledge soundness\\ \rowrule
+\key{R2} & Minimal disclosure & the verifier learns the accept bit and nothing else about the holder & Confidentiality & Zero knowledge; no holder data in the public input\\ \rowrule
+\key{R3} & Unlinkability & presentations cannot be linked across verifiers or sessions, even if verifiers and issuers collude & Privacy & Fresh proof randomness; C2; issuer-blind seed\\ \rowrule
+\key{R4} & Holder binding & only the enrolled device, with its user present, can present & Authentication & Hardware key; user verification; C5\\ \rowrule
+\key{R5} & Session binding & a proof is valid for one verifier, origin, request and nonce & Integrity & Transcript hash $\tau$ in the proof and under the device signature; P7\\ \rowrule
+\key{R6} & Bounded reuse & one credential yields at most $L$ accepted presentations per verifier per day & Abuse resistance & C6; nullifier store\\ \rowrule
+\key{R7} & Verifier accountability & only registered verifiers can ask, and only for their registered thresholds & Authorisation & Registration certificate; wallet checks in P3\\ \rowrule
+\key{R8} & No phone-home & the issuer cannot observe where or when a credential is used & Privacy & Offline verification; scheduled renewal\\ \rowrule
+\key{R9} & Availability & a presentation needs no online third party, and verification resists flooding & Availability & Cached registry data; session-gated verification\\ \rowrule
+\key{R10} & Agility & keys, circuits and algorithms are public, versioned and replaceable & Lifecycle & Registry log; suite identifiers (Section~\ref{sec:lifecycle})\\
+\botrulec
+\end{tabularx}
+\end{table*}}
+
+\newcommand{\TabTrust}{%
+\begin{table*}[!t]
+\caption{Trust assumptions, their limits, and the consequence if an assumption fails.}
+\label{tab:trust}
+\tablefont
+\setlength{\tabcolsep}{5.4pt}%
+\begin{tabularx}{\textwidth}{@{}L{0.45cm}L{2.15cm}L{4.85cm}L{4.0cm}Y@{}}
+\toprulec
+\thd{ID} & \thd{Party} & \thd{Trusted for} & \thd{Not trusted for} & \thd{If the assumption fails}\\
+\midrulec
+\key{A1} & Issuer & Correct identity proofing and birth date; keeping its signing key in an HSM & Privacy: it may log issuance and collude with verifiers & False credentials until its key leaves the issuer set. No loss of privacy\\ \rowrule
+\key{A2} & Secure hardware and OS & A non-exportable device key; user verification before each signature; truthful key attestation & Protecting a rooted phone & A rooted phone can automate signatures, capped at $L$ per verifier per day (R6)\\ \rowrule
+\key{A3} & Wallet app & Handling the credential and seed honestly for the holder & Anything toward the verifier: the proof is checked, never trusted & Only the holder's own data is exposed. Soundness holds against a malicious wallet\\ \rowrule
+\key{A4} & Verifier & Enforcing its own access decision & Privacy and honest requests; it may collude with verifiers and issuers & It still learns one bit per presentation. The wallet refuses over-asking (R7)\\ \rowrule
+\key{A5} & Browser and OS mediation & Reporting the true calling origin; running the proximity check & Reading the response, which is sealed to the verifier & Sessions on that device can be relayed. Other devices are unaffected\\ \rowrule
+\key{A6} & Trust registry & Availability; each authority, for the entries it signs (issuer sets, registrations, suites, policy) & Rewriting or hiding entries: the log is append-only, dual-signed and witness-cosigned & A wrong entry is public and attributable, not prevented; witnesses catch equivocation\\ \rowrule
+\key{A7} & Network & Nothing & Everything: a Dolev--Yao attacker who also records traffic & Covered by design (Section~\ref{sec:threats})\\ \rowrule
+\key{A8} & Cryptography & ECDSA P-256 is unforgeable; SHA-256 is collision-resistant and a sound Fiat--Shamir oracle; the argument is sound~\cite{cascudo}; X25519 \emph{or} ML-KEM-768 holds & ECDSA against a quantum computer & Migration path in Section~\ref{sec:lifecycle}\\ \rowrule
+\key{A9} & Clocks & Wallet and verifier agree on the calendar date & Sub-day precision & A presentation at midnight fails once and is retried\\
+\botrulec
+\end{tabularx}
+\par\vspace{6pt}%FP4%
+\end{table*}}
+
+\newcommand{\TabThreats}{%
+\begin{table*}[!t]
+\caption{Attacks and countermeasures. The first seven are those the brief names; the rest are specific to zero-knowledge credentials.}
+\label{tab:threats}
+\tablefont\fontsize{8.5}{9.88}\selectfont%
+\begin{tabularx}{\textwidth}{@{}K{2.3cm}L{4.25cm}Y L{2.85cm}@{}}
+\toprulec
+\thd{Attack} & \thd{How it would be mounted here} & \thd{Countermeasure in \sys{}} & \thd{Residual risk}\\
+\midrulec
+\key{Eavesdropping} & Record issuance and presentation traffic, now or for a later quantum computer & TLS~1.3 with the hybrid group X25519MLKEM768 on every hop; the response is also sealed to the verifier with HPKE; the sealed payload $(\pi,N)$ holds no attribute & Metadata: an IP address contacted a site\\ \rowrule
+\key{Modification} & Alter the request (threshold, date, issuer set) or the response in transit & The verifier signs the request $\rho$; $\Hash(\rho)$ is inside $\tau$, which the secure element signs and the proof takes as public input, so any change makes verification fail & None beyond denial of service\\ \rowrule
+\key{Originator spoofing} & Pose as an issuer, as a verifier, or as a holder with a forged proof & Issuer: its key must be in a logged issuer set (C2). Verifier: registration certificate; the origin comes from the platform, not the page (P2, P3). Holder: knowledge soundness, C1, C5 & A stolen issuer key until the set is updated\\ \rowrule
+\key{Replay} & Resubmit a captured $(\pi,N)$ to the same or another verifier & $n_V$ is single-use with a five-minute life; $\tau$ binds verifier, origin and HPKE key; $N$ is recorded for the day & None\\ \rowrule
+\key{Relay} & Forward a live request to a remote adult's wallet, or show a victim the attacker's own request & The origin is inside $\tau$; cross-device sessions open only after a Bluetooth proximity check; user verification on every use; at most $L$ per day (Fig.~\ref{fig:relay}) & An adult in the same room; a relayed radio link\\ \rowrule
+\key{Meet-in-the-middle} & Attack two stacked ciphers from both ends; or, by dictionary, tabulate birth-date hashes (under $2^{16}$ values) & HPKE inside TLS has independent keys of 128 bits or more; the hybrid KEM feeds both secrets into one key derivation. Each digest has a 128-bit salt and stays on the phone; $s$ has 256 bits & None known\\ \rowrule
+\key{Man-in-the-middle} & Sit between wallet and verifier (rogue Wi-Fi, proxy, extension), swap keys or splice two sessions & Server-authenticated TLS; $epk_V$ and $\Hash(\rho)$ are inside $\tau$, so a substituted key or request invalidates the proof; verifier certificates chain to the registry & A compromised browser or OS (A5)\\
+\midrulec
+\key{Predicate probing} & Ask for many thresholds or dates and bisect the birth date; 16 answers pin it within a century & Thresholds only from the policy set and the verifier's certificate; the date must equal the wallet's own; the consent screen names the question & At most $\log_2 7\approx 2.8$ bits, if sessions are linked otherwise\\ \rowrule
+\key{Linkage and collusion} & Match signatures, device keys, timestamps or the issuer across presentations & None of these leaves the phone: the proof is zero-knowledge, C2 hides the issuer, $N$ derives from a seed the issuer never sees, and the date has day precision & IP address; a login at the verifier\\ \rowrule
+\key{Cloning, lending, farming} & Copy a credential to other phones; run verification as a service for minors & Non-exportable, attested device key; user verification; the device signature is checked inside the proof (C5); rate limit (C6); issuance velocity limits & $L$ per verifier per day for each willing adult\\ \rowrule
+\key{Proof-system failure} & Exploit an under-constrained circuit, the commonest SNARK flaw~\cite{sok}, or a weak Fiat--Shamir transform~\cite{krs} & Circuit named by hash in the log; independent audits and two implementations; the transcript absorbs the circuit hash and the whole public input; suites can be withdrawn & An undiscovered flaw; two were found and fixed in 2025~\cite{lfreviews}\\ \rowrule
+\key{Downgrade} & Claim not to support zero knowledge and request a plain, linkable mdoc & \sys{} has no plain fallback: the wallet answers only suites listed in the log & Phones that cannot prove are excluded\\ \rowrule
+\key{Key or registry compromise} & Sign with a stolen issuer key; log a false entry; serve split views & HSM custody; issuer sets removed inside 24 hours; entries signed by their authority; witness-cosigned tree heads & A false key or entry lives until removal\\ \rowrule
+\key{Denial of service} & Flood the verifier with junk proofs (0.13 to 0.5 CPU-seconds each); take the registry offline & Only responses that open under a live session's HPKE key are verified; per-session limits; stateless proof checks; signed registry data that any mirror can serve & Volumetric attacks\\ \rowrule
+\key{Quantum attacker} & Decrypt recorded traffic; later forge ECDSA signatures & Hybrid key exchange; the device key $\pk_D$ is never published, so only issuer keys are exposed; staged migration (Section~\ref{sec:lifecycle}) & Issuer keys until post-quantum signing\\
+\botrulec
+\end{tabularx}
+\end{table*}}
+
+\newcommand{\FigRelay}{%
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig3_relay.pdf}
+\caption{Three relay variants and where each is cut. The third cannot be prevented by cryptography; the rate limit bounds what it is worth.}
+\label{fig:relay}
+\par\vspace{5pt}%FP4b%
+\end{figure*}}
+
+\newcommand{\FigSeq}{%
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig4_sequence.pdf}
+\caption{Presentation protocol. Only the shaded step touches the hardware key; the issuer does not appear. Domain tags are omitted.}
+\label{fig:seq}
+\end{figure*}}
+
+\newcommand{\FigCircuit}{%
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig5_circuit.pdf}
+\caption{The statement proved: public input left, witness right. An MSO tag marks each constraint that reads the signed object.}
+\label{fig:circuit}
+\par\vspace{0pt}%FP7%
+\end{figure*}}
+
+\newcommand{\FigSpace}{%
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig6_designspace.pdf}
+\caption{Candidate proof routes for the same kind of statement, as reported by their authors on their own hardware~\cite{crescent,zkcreds,frigo,lfv2}; not a controlled benchmark. The small proofs are bought with a trusted setup and, for an existing ECDSA credential, 150~s of preparation.}
+\label{fig:space}
+\par\vspace{10pt}%FP8a%
+\end{figure*}}
+
+\newcommand{\TabPrims}{%
+\begin{table*}[!t]
+\caption{Primitives, parameters and rejected alternatives.}
+\label{tab:prims}
+\tablefont\fontsize{8.5}{10.5}\selectfont%T4%
+\begin{tabularx}{\textwidth}{@{}K{2.45cm}L{4.5cm}Y L{3.5cm}@{}}
+\toprulec
+\thd{Function} & \thd{Choice and parameters} & \thd{Why} & \thd{Rejected}\\
+\midrulec
+\key{Zero-knowledge argument} & Sumcheck with Ligero over $\mathbb{F}_{p256}$ and $\ms{GF}(2^{128})$; Fiat--Shamir with SHA-256; rate 1/7, 140 opened columns~\cite{cascudo} & Transparent; native P-256 and SHA-256; a prover that fits in a phone & Groth16 (setup, 150~s preparation); STARKs (prover time and memory)\\ \rowrule
+\key{Issuer signature} & ECDSA P-256 with SHA-256, key in an HSM & What the mdoc standard and issuers already use & BBS; a SNARK-curve signature\\ \rowrule
+\key{Device signature} & ECDSA P-256 in the secure element, non-exportable, user-verified & The one scheme every secure element implements & Software keys, which can be cloned\\ \rowrule
+\key{Digests and commitments} & SHA-256 with domain tags (\code{OB-com}, \code{OB-nul}, \code{OB-tr}) & Already fixed by the mdoc; no extra assumption; 128-bit collision resistance & Poseidon: a new assumption with no gain outside Groth16\\ \rowrule
+\key{Seed and nullifier} & $s$ of 256 bits; $c_s=\Hash(\ms{tag}\concat s)$; $N=\Hash(\ms{tag}\concat s\concat\ms{rp}\concat d\concat i)$ & A keyed hash is a PRF in the random-oracle model; the issuer never sees $s$; separated by verifier and day & The issuer's salt as key (linkable); a function of the hardware key (none exists)\\ \rowrule
+\key{Issuer hiding} & One-of-$n$ membership against the issuer set in the public input & About 7 wires per key and an unchanged proof size in a proof of concept with $n=50$~\cite{hiddenissuer} & A public issuer key; a Merkle path\\ \rowrule
+\key{Request authentication} & Verifier signature over $\rho$; access and registration certificates~\cite{etsi475} & Reuses the EUDI relying-party trust model & Unsigned, unregistered requests\\ \rowrule
+\key{Transport} & TLS~1.3 with X25519MLKEM768~\cite{rfc10024}, AES-256-GCM & Secure if either X25519 or ML-KEM-768 holds; recorded traffic stays closed & X25519 alone\\ \rowrule
+\key{Response sealing} & HPKE~\cite{rfc9180} to $epk_V$ with $\ms{aad}=\tau$ & Hides the result from browser, extensions and content networks; ties the ciphertext to the session & Relying on TLS that ends at an intermediary\\ \rowrule
+\key{Registry} & Merkle-tree log~\cite{rfc9162}; tree heads signed with ECDSA P-256 and ML-DSA-65~\cite{fips}; two witnesses & Append-only and auditable; the trust root is post-quantum today because only software verifies it & A signed list: no history, silent equivocation\\
+\botrulec
+\end{tabularx}
+\par\vspace{9.2pt}%FP8b%
+\end{table*}}
+
+\newcommand{\TabPv}{%
+\begin{table*}[!t]
+\caption{Machine check in ProVerif~2.05 (18 models, 73~s). Left: proved for the full protocol. Right: controls, each with one check removed.}
+\label{tab:pv}
+\tablefont\fontsize{8.3}{10}\selectfont
+\begin{minipage}[t]{0.474\textwidth}
+\begin{tabularx}{\linewidth}[t]{@{}Y L{1.0cm}@{}}
+\toprulec
+\thd{Proved for the full protocol} & \thd{Covers}\\
+\midrulec
+Birth date, seed and device key stay secret & R2\\ \rowrule
+A session opened by the attacker is never accepted & R1, R4\\ \rowrule
+An accepted session is the one the device consented to & R5\\ \rowrule
+No response is accepted twice & R5\\ \rowrule
+A rogue holder gets at most $L$ nullifiers a day per verifier & R6\\ \rowrule
+One holder twice cannot be told from two holders & R3\\ \rowrule
+Two candidate birth dates cannot be told apart & R2\\
+\botrulec
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}
+\begin{tabularx}{\linewidth}[t]{@{}L{3.2cm}Y@{}}
+\toprulec
+\thd{Check removed} & \thd{Attack found by the tool}\\
+\midrulec
+C1 or C2 & Forged or self-issued credential accepted\\ \rowrule
+C3 or C4 & Expired or minor's credential accepted\\ \rowrule
+C5 & Copied files accepted without the device\\ \rowrule
+C6 & Nullifier from another seed or counter\\ \rowrule
+Both origin checks & Phishing relay succeeds\\ \rowrule
+Fresh nonce and key & One response accepted twice\\ \rowrule
+Holder seed; hidden keys & Presentations are linked\\
+\botrulec
+\end{tabularx}
+\end{minipage}
+\par\vspace{4.5pt}%FP9%
+\end{table*}}
+
+\newcommand{\TabCompare}{%
+\begin{table*}[!t]
+\caption{\sys{} against the plain mdoc fallback and the zero-knowledge mode of the EU Age Verification Blueprint.}
+\label{tab:compare}
+\tablefont
+\begin{tabularx}{\textwidth}{@{}L{5.25cm}L{3.55cm}L{4.1cm}Y@{}}
+\toprulec
+\thd{Property} & \thd{Plain mdoc (EU fallback)} & \thd{EU zero-knowledge mode} & \thd{\sys{}}\\
+\midrulec
+Birth date withheld & \yes{} Boolean attribute & \yes{} Boolean attribute & \yes{} hidden date (C4)\\ \rowrule
+Unlinkable across verifiers & Single-use attestations only & \yes & \yes\\ \rowrule
+Unlinkable if issuer and verifier collude & \no & \yes & \yes\\ \rowrule
+Issuer hidden & \no & \no{} issuer key is a public input & \yes{} one of $n$ (C2)\\ \rowrule
+Any threshold, any day, one credential & \no{} fixed at enrolment & \no{} reissue at the threshold & \yes\\ \rowrule
+Bound on reuse & Single-use, batches of 30 & None: attestations are reusable & $L$ per verifier per day (C6)\\ \rowrule
+Verifier must be registered & \no & \no & \yes{} with permitted thresholds\\ \rowrule
+Change required of issuers & None & None & One extra data item\\ \rowrule
+Governance of the circuit & Not applicable & Not defined & Hash in a public log\\
+\botrulec
+\end{tabularx}
+\end{table*}}
+
+\newcommand{\FigProcess}{%
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{../figs/fig7_process.pdf}
+\caption{Who did what, in order: the author (upper lane), the first AI assistant (lower lane) and, at step~10, the second, independent agent.}
+\label{fig:process}
+\end{figure*}}
+
+\newcommand{\TabAilog}{%
+\begin{table*}[!t]
+\caption{The first assistant's positions that did not survive checking. Rows 12 to 18 were found by the independent audit.}
+\label{tab:ailog}
+\tablefont
+\begin{tabularx}{\textwidth}{@{}L{0.35cm}L{5.25cm}Y L{3.95cm}@{}}
+\toprulec
+ & \thd{First position of the assistant} & \thd{What checking showed} & \thd{Effect on the report}\\
+\midrulec
+\key{1} & The EU blueprint makes the proof optional & It is mandatory since the August 2026 revision~\cite{euav} & The 2026 text is used\\ \rowrule
+\key{2} & Hybrid ML-KEM for TLS is still a draft & It was published as RFC~10024 in August 2026~\cite{rfc10024} & Cited as a standard\\ \rowrule
+\key{3} & The proof is statistically zero-knowledge & It is computational, in the random-oracle model~\cite{cascudo} & Claim removed (Section~\ref{sec:analysis})\\ \rowrule
+\key{4} & The proof system is simply ``a zk-SNARK'' & Its authors say NARK; Ligero's and the EU say zk-SNARK & Explained in Section~\ref{sec:proofchoice}\\ \rowrule
+\key{5} & Crescent binds proofs to the hardware key & The paper does not discuss device binding~\cite{crescent} & Statement dropped\\ \rowrule
+\key{6} & Hide the issuer with a Merkle tree of keys & A proof of concept uses a plain list, 7 wires per key~\cite{hiddenissuer} & C2 simplified, cost measured\\ \rowrule
+\key{7} & Key the nullifier with the issuer's salt & The issuer knows the salt and could link presentations & Holder-chosen seed (C6)\\ \rowrule
+\key{8} & Let the wallet tolerate a one-day date gap & A verifier could shift the threshold by a day & Exact-match date rule (P3)\\ \rowrule
+\key{9} & No symbolic verifier can be installed here & The source on the authors' site was reachable & ProVerif built (Section~\ref{sec:analysis})\\ \rowrule
+\key{10} & Every binding is needed on its own & ProVerif: the origin is bound twice; either suffices & Defence in depth (Table~\ref{tab:pv})\\ \rowrule
+\key{11} & The additions cost about 0.1~s on a phone & The two-attribute circuit, timed here, is 21\% slower & Estimate raised to 1.5~s\\ \rowrule
+\key{12} & A stolen issuer key is gone in 24 hours & Verifiers were allowed a seven-day registry cache & 24-hour limit (Section~\ref{sec:registry})\\ \rowrule
+\key{13} & Registry trusted for availability only & Witnesses vouch for the log's history, not its entries & Authorities sign entries (A6)\\ \rowrule
+\key{14} & Without the extra item only R6 is lost & Such a credential fails C6 and yields no proof at all & Suite without C6 (Section~\ref{sec:residual})\\ \rowrule
+\key{15} & The verifier checks $N$, then records it & Two simultaneous sessions can both pass the check & One atomic step (P7)\\ \rowrule
+\key{16} & The wallet accepts any logged issuer set & A verifier could name a set of one issuer & Set fixed by registration (P3)\\ \rowrule
+\key{17} & Hash tabulation is meet-in-the-middle & It is a dictionary attack; the other needs two ciphers & Both named (Table~\ref{tab:threats})\\ \rowrule
+\key{18} & The proximity check stops a remote helper & Not one who relays the radio link itself & Claim narrowed (Section~\ref{sec:threats})\\
+\botrulec
+\end{tabularx}
+\end{table*}}

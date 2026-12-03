@@ -1,8 +1,10 @@
 """SVG drawing kit for the ONE BIT report figures.
 
 Coordinates are PostScript points: 1 unit = 1 pt on the printed page, so font
-sizes are true print sizes. Everything stays vector in the PDF: depth comes from
-gradients and from layered translucent shapes, not from raster filters.
+sizes are true print sizes. Everything stays vector in the PDF, and nothing is
+transparent: depth comes from gradients and from layered opaque shapes whose colours
+are blended here, in advance. A printer therefore never has to flatten (rasterise)
+any part of a figure, and the artwork prints as line art at the device resolution.
 
 Text markup understood by `text()`:
     *x*   italic      **x**  semibold      `x`  monospace
@@ -27,17 +29,41 @@ PLUM_D, PLUM, PLUM_M, PLUM_L = "#2E1230", "#4E2150", "#6B3270", "#B88DBB"     # 
 GOLD_D, GOLD, GOLD_L = "#8C6914", "#BE8E1E", "#EDCB73"                        # registry, secure hardware
 RED_D, RED, RED_L = "#8B1A13", "#B8281F", "#E4695B"                           # adversary
 TAUPE_D, TAUPE, TAUPE_L = "#4D4037", "#7B6A5B", "#BCA996"                     # platform, neutral
-INK = "#101318"
-MUTE = "#4A5362"
-SOFT = "#7D8898"
-HAIR = "#CDD3DE"
+INK = "#000000"            # pure black: a printer lays it down as solid toner, never as a halftone
+MUTE = "#3A4350"
+SOFT = "#5F6A7A"
+HAIR = "#AEB7C6"
 WHITE = "#FFFFFF"
+
+MIN_SIZE = 6.2          # no label is set smaller than this (print size in points, before the page scale)
 
 SANS = "'Source Sans 3'"
 MONO = "Source Code Pro"
 SERIF = "'Source Serif 4'"
 
 FONT_DIR = Path(__file__).resolve().parent.parent / "fonts"
+
+
+def _hex(c):
+    c = c.lstrip("#")
+    return tuple(int(c[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def mix(a, b, t):
+    """Colour `a` moved toward `b` by `t` (0 gives a, 1 gives b). The result is opaque."""
+    ra, rb = _hex(a), _hex(b)
+    return "#%02X%02X%02X" % tuple(round(x + (y - x) * t) for x, y in zip(ra, rb))
+
+
+def _blend(colour, opacity, bg):
+    """The opaque colour that `colour` at `opacity` shows on the background `bg`."""
+    if opacity is None or colour in (None, "none"):
+        return colour
+    if bg is None or not str(colour).startswith("#") or not str(bg).startswith("#"):
+        raise ValueError("opacity needs a plain colour and the plain background it sits on (bg=...)")
+    return mix(bg, colour, opacity)
+
+
 _TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|`.+?`|~.+?~|_\{.+?\}|\^\{.+?\})", re.S)
 
 
@@ -69,6 +95,7 @@ def _w(s, size, family=SANS, weight=400, italic=False):
 
 def text_width(s, size, weight=400, family=SANS, italic=False, spacing=0.0):
     """Width in points of a marked-up string."""
+    size = max(size, MIN_SIZE)
     w = 0.0
     n = 0
     for tok in _TOKEN.split(s):
@@ -112,6 +139,8 @@ class Fig:
 
     def lin(self, stops, x1=0, y1=0, x2=0, y2=1):
         """Linear gradient; stops = [(offset, colour[, opacity])]. Returns a paint string."""
+        if any(len(s) > 2 for s in stops):
+            raise ValueError("gradient stops must be opaque")
         key = ("lin", tuple(stops), x1, y1, x2, y2)
 
         def make(i):
@@ -122,6 +151,8 @@ class Fig:
         return f"url(#{self._id(key, make)})"
 
     def rad(self, stops, cx=0.35, cy=0.3, r=0.8):
+        if any(len(s) > 2 for s in stops):
+            raise ValueError("gradient stops must be opaque")
         key = ("rad", tuple(stops), cx, cy, r)
 
         def make(i):
@@ -136,12 +167,10 @@ class Fig:
         return self._id(key, lambda i: f'<clipPath id="{i}"><rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" '
                                        f'height="{h:.2f}" rx="{r}" ry="{r}"/></clipPath>')
 
-    def group_open(self, clip=None, opacity=None, transform=None):
+    def group_open(self, clip=None, transform=None):
         a = ""
         if clip:
             a += f' clip-path="url(#{clip})"'
-        if opacity is not None:
-            a += f' opacity="{opacity}"'
         if transform:
             a += f' transform="{transform}"'
         self.add(f"<g{a}>")
@@ -150,59 +179,75 @@ class Fig:
         self.add("</g>")
 
     # ------------------------------------------------------------ shapes
-    def rect(self, x, y, w, h, fill="none", stroke="none", sw=0.8, r=3, dash=None, opacity=None):
+    def rect(self, x, y, w, h, fill="none", stroke="none", sw=0.8, r=3, dash=None, opacity=None, bg=None):
         d = f' stroke-dasharray="{dash}"' if dash else ""
-        o = f' opacity="{opacity}"' if opacity is not None else ""
+        fill, stroke = _blend(fill, opacity, bg), _blend(stroke, opacity, bg)
         self.add(f'<rect x="{x:.2f}" y="{y:.2f}" width="{w:.2f}" height="{h:.2f}" rx="{r}" ry="{r}" '
-                 f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}{o}/>')
+                 f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{d}/>')
 
-    def line(self, x1, y1, x2, y2, stroke=NAVY, sw=0.9, dash=None, cap="butt", opacity=None):
+    def line(self, x1, y1, x2, y2, stroke=NAVY, sw=0.9, dash=None, cap="butt", opacity=None, bg=None):
         d = f' stroke-dasharray="{dash}"' if dash else ""
-        o = f' opacity="{opacity}"' if opacity is not None else ""
+        stroke = _blend(stroke, opacity, bg)
         self.add(f'<line x1="{x1:.2f}" y1="{y1:.2f}" x2="{x2:.2f}" y2="{y2:.2f}" stroke="{stroke}" '
-                 f'stroke-width="{sw}" stroke-linecap="{cap}"{d}{o}/>')
+                 f'stroke-width="{sw}" stroke-linecap="{cap}"{d}/>')
 
     def path(self, d, stroke="none", sw=0.9, fill="none", dash=None, cap="round", join="round", opacity=None,
-             marker=None):
+             marker=None, bg=None):
         da = f' stroke-dasharray="{dash}"' if dash else ""
-        o = f' opacity="{opacity}"' if opacity is not None else ""
+        fill, stroke = _blend(fill, opacity, bg), _blend(stroke, opacity, bg)
         m = f' marker-end="url(#{self._marker(marker)})"' if marker else ""
         self.add(f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" stroke-linecap="{cap}" '
-                 f'stroke-linejoin="{join}"{da}{o}{m}/>')
+                 f'stroke-linejoin="{join}"{da}{m}/>')
 
-    def circle(self, cx, cy, r, fill="none", stroke="none", sw=0.9, opacity=None):
-        o = f' opacity="{opacity}"' if opacity is not None else ""
-        self.add(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{o}/>')
+    def circle(self, cx, cy, r, fill="none", stroke="none", sw=0.9, opacity=None, bg=None):
+        fill, stroke = _blend(fill, opacity, bg), _blend(stroke, opacity, bg)
+        self.add(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>')
 
-    def ellipse(self, cx, cy, rx, ry, fill="none", stroke="none", sw=0.9, opacity=None):
-        o = f' opacity="{opacity}"' if opacity is not None else ""
+    def ellipse(self, cx, cy, rx, ry, fill="none", stroke="none", sw=0.9, opacity=None, bg=None):
+        fill, stroke = _blend(fill, opacity, bg), _blend(stroke, opacity, bg)
         self.add(f'<ellipse cx="{cx:.2f}" cy="{cy:.2f}" rx="{rx}" ry="{ry}" fill="{fill}" stroke="{stroke}" '
-                 f'stroke-width="{sw}"{o}/>')
+                 f'stroke-width="{sw}"/>')
 
     # ------------------------------------------------------------ depth
-    def shadow(self, x, y, w, h, r=4, dy=1.1, spread=1.7, alpha=0.30, color=NAVY_D, layers=5):
-        """Tight drop shadow built from translucent layers (vector, no raster filter)."""
+    def shadow(self, x, y, w, h, r=4, dy=1.1, spread=1.7, alpha=0.30, color=NAVY_D, layers=5, bg=WHITE):
+        """Tight drop shadow: nested opaque shapes, each the colour a translucent layer would give on `bg`."""
         a = alpha / layers
-        for k in range(layers, 0, -1):
+        for n, k in enumerate(range(layers, 0, -1), start=1):
             e = spread * k / layers
-            self.rect(x - e, y - e + dy, w + 2 * e, h + 2 * e, fill=color, r=r + e, opacity=round(a, 4))
+            self.rect(x - e, y - e + dy, w + 2 * e, h + 2 * e, fill=mix(bg, color, 1 - (1 - a) ** n), r=r + e)
 
     def card(self, x, y, w, h, r=4, fill=WHITE, stroke=HAIR, sw=0.7, shadow=True, dy=1.0, spread=1.6, alpha=0.26,
-             shadow_color=NAVY_D):
+             shadow_color=NAVY_D, bg=WHITE):
         if shadow:
-            self.shadow(x, y, w, h, r=r, dy=dy, spread=spread, alpha=alpha, color=shadow_color)
+            self.shadow(x, y, w, h, r=r, dy=dy, spread=spread, alpha=alpha, color=shadow_color, bg=bg)
         self.rect(x, y, w, h, fill=fill, stroke=stroke, sw=sw, r=r)
 
-    def gloss(self, x, y, w, h, r=4, strength=0.16, part=0.5):
-        """A clean sheen over the upper part of a dark shape."""
-        cid = self.clip_rect(x, y, w, h, r)
-        self.group_open(clip=cid)
-        self.rect(x, y, w, h * part, r=0, fill=self.lin([(0, WHITE, strength), (1, WHITE, 0)]))
-        self.group_close()
+    def sheen(self, stops, strength=0.16, part=0.5, steps=4):
+        """A vertical gradient with a white sheen over its upper `part`, baked into opaque stops.
+
+        `stops` is [(offset, colour)], top to bottom. Returns a paint string."""
+        stops = sorted(stops)
+
+        def base(t):
+            if t <= stops[0][0]:
+                return stops[0][1]
+            for (o0, c0), (o1, c1) in zip(stops, stops[1:]):
+                if t <= o1:
+                    return mix(c0, c1, (t - o0) / (o1 - o0)) if o1 > o0 else c1
+            return stops[-1][1]
+
+        offs = sorted(set([round(part * k / steps, 4) for k in range(steps + 1)] + [round(o, 4) for o, _ in stops]))
+        out = []
+        for t in offs:
+            c = base(t)
+            if t < part:
+                c = mix(c, WHITE, strength * (1 - t / part))
+            out.append((t, c))
+        return self.lin(out)
 
     def glossdot(self, cx, cy, r, base, light, dark):
         self.circle(cx, cy, r, fill=self.rad([(0, light), (0.6, base), (1, dark)]), stroke=dark, sw=0.6)
-        self.ellipse(cx - r * 0.3, cy - r * 0.38, r * 0.32, r * 0.19, fill=WHITE, opacity=0.7)
+        self.ellipse(cx - r * 0.3, cy - r * 0.38, r * 0.32, r * 0.19, fill=mix(light, WHITE, 0.7))
 
     # ------------------------------------------------------------ arrows
     def _marker(self, color):
@@ -233,7 +278,9 @@ class Fig:
 
     # ------------------------------------------------------------ text
     def text(self, x, y, s, size=7.2, fill=INK, anchor="start", weight=400, family=SANS, italic=False,
-             spacing=None, opacity=None, track=True, strike=False):
+             spacing=None, opacity=None, track=True, strike=False, bg=None):
+        fill = _blend(fill, opacity, bg)
+        size = max(size, MIN_SIZE)
         out = []
         for tok in _TOKEN.split(s):
             if not tok:
@@ -259,19 +306,18 @@ class Fig:
                 out.append(escape(tok))
         st = ' font-style="italic"' if italic else ""
         sp = f' letter-spacing="{spacing}"' if spacing else ""
-        op = f' opacity="{opacity}"' if opacity is not None else ""
         dec = ' text-decoration="line-through"' if strike else ""
         self.add(f'<text x="{x:.2f}" y="{y:.2f}" font-family="{family}" font-size="{size}" font-weight="{weight}" '
-                 f'fill="{fill}" text-anchor="{anchor}"{st}{sp}{op}{dec} xml:space="preserve">{"".join(out)}</text>')
+                 f'fill="{fill}" text-anchor="{anchor}"{st}{sp}{dec} xml:space="preserve">{"".join(out)}</text>')
         w = text_width(s, size, weight, family, italic, spacing)
         x0 = x if anchor == "start" else (x - w if anchor == "end" else x - w / 2)
         if track:
             self.boxes.append((x0, y - size * 0.74, x0 + w, y + size * 0.22, s))
         return w
 
-    def caps(self, x, y, s, fill=NAVY, size=5.9, anchor="start", spacing="0.7", weight=600, opacity=None):
+    def caps(self, x, y, s, fill=NAVY, size=5.9, anchor="start", spacing="0.7", weight=600, opacity=None, bg=None):
         return self.text(x, y, s.upper(), size=size, fill=fill, weight=weight, anchor=anchor, spacing=spacing,
-                         opacity=opacity)
+                         opacity=opacity, bg=bg)
 
     def plate(self, x, y, s, size=6.6, fill=INK, bg=WHITE, anchor="start", weight=400, pad=2.0, **kw):
         """Text on a small opaque plate, so a label never sits directly on a line."""
