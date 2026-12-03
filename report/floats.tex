@@ -46,14 +46,14 @@
 \key{A9} & Clocks & Wallet and verifier agree on the calendar date & Sub-day precision & A presentation at midnight fails once and is retried\\
 \botrulec
 \end{tabularx}
-\par\vspace{6pt}%FP4%
+\par\vspace{0pt}%FP4%
 \end{table*}}
 
 \newcommand{\TabThreats}{%
 \begin{table*}[!t]
 \caption{Attacks and countermeasures. The first seven are those the brief names; the rest are specific to zero-knowledge credentials.}
 \label{tab:threats}
-\tablefont\fontsize{8.5}{9.88}\selectfont%
+\tablefont\fontsize{8.5}{9.66}\selectfont%
 \begin{tabularx}{\textwidth}{@{}K{2.3cm}L{4.25cm}Y L{2.85cm}@{}}
 \toprulec
 \thd{Attack} & \thd{How it would be mounted here} & \thd{Countermeasure in \sys{}} & \thd{Residual risk}\\
@@ -66,7 +66,7 @@
 \key{Meet-in-the-middle} & Attack two stacked ciphers from both ends; or, by dictionary, tabulate birth-date hashes (under $2^{16}$ values) & HPKE inside TLS has independent keys of 128 bits or more; the hybrid KEM feeds both secrets into one key derivation. Each digest has a 128-bit salt and stays on the phone; $s$ has 256 bits & None known\\ \rowrule
 \key{Man-in-the-middle} & Sit between wallet and verifier (rogue Wi-Fi, proxy, extension), swap keys or splice two sessions & Server-authenticated TLS; $epk_V$ and $\Hash(\rho)$ are inside $\tau$, so a substituted key or request invalidates the proof; verifier certificates chain to the registry & A compromised browser or OS (A5)\\
 \midrulec
-\key{Predicate probing} & Ask for many thresholds or dates and bisect the birth date; 16 answers pin it within a century & Thresholds only from the policy set and the verifier's certificate; the date must equal the wallet's own; the consent screen names the question & At most $\log_2 7\approx 2.8$ bits, if sessions are linked otherwise\\ \rowrule
+\key{Predicate probing} & Ask for many thresholds or dates and bisect the birth date; 16 answers pin it within a century & Thresholds only from the policy set and the verifier's certificate; the date must equal the wallet's own; the consent screen names the question & If sessions are linked: $\le\log_2 7\approx 2.8$ bits per date, a birthday over time (Section~\ref{sec:residual})\\ \rowrule
 \key{Linkage and collusion} & Match signatures, device keys, timestamps or the issuer across presentations & None of these leaves the phone: the proof is zero-knowledge, C2 hides the issuer, $N$ derives from a seed the issuer never sees, and the date has day precision & IP address; a login at the verifier\\ \rowrule
 \key{Cloning, lending, farming} & Copy a credential to other phones; run verification as a service for minors & Non-exportable, attested device key; user verification; the device signature is checked inside the proof (C5); rate limit (C6); issuance velocity limits & $L$ per verifier per day for each willing adult\\ \rowrule
 \key{Proof-system failure} & Exploit an under-constrained circuit, the commonest SNARK flaw~\cite{sok}, or a weak Fiat--Shamir transform~\cite{krs} & Circuit named by hash in the log; independent audits and two implementations; the transcript absorbs the circuit hash and the whole public input; suites can be withdrawn & An undiscovered flaw; two were found and fixed in 2025~\cite{lfreviews}\\ \rowrule
@@ -76,6 +76,7 @@
 \key{Quantum attacker} & Decrypt recorded traffic; later forge ECDSA signatures & Hybrid key exchange; the device key $\pk_D$ is never published, so only issuer keys are exposed; staged migration (Section~\ref{sec:lifecycle}) & Issuer keys until post-quantum signing\\
 \botrulec
 \end{tabularx}
+\par\vspace{0pt}%FP5%
 \end{table*}}
 
 \newcommand{\FigRelay}{%
@@ -84,7 +85,7 @@
 \includegraphics[width=\textwidth]{../figs/fig3_relay.pdf}
 \caption{Three relay variants and where each is cut. The third cannot be prevented by cryptography; the rate limit bounds what it is worth.}
 \label{fig:relay}
-\par\vspace{5pt}%FP4b%
+\par\vspace{0pt}%FP4b%
 \end{figure*}}
 
 \newcommand{\FigSeq}{%
@@ -110,7 +111,7 @@
 \includegraphics[width=\textwidth]{../figs/fig6_designspace.pdf}
 \caption{Candidate proof routes for the same kind of statement, as reported by their authors on their own hardware~\cite{crescent,zkcreds,frigo,lfv2}; not a controlled benchmark. The small proofs are bought with a trusted setup and, for an existing ECDSA credential, 150~s of preparation.}
 \label{fig:space}
-\par\vspace{10pt}%FP8a%
+\par\vspace{8pt}%FP8a%
 \end{figure*}}
 
 \newcommand{\TabPrims}{%
@@ -134,7 +135,7 @@
 \key{Registry} & Merkle-tree log~\cite{rfc9162}; tree heads signed with ECDSA P-256 and ML-DSA-65~\cite{fips}; two witnesses & Append-only and auditable; the trust root is post-quantum today because only software verifies it & A signed list: no history, silent equivocation\\
 \botrulec
 \end{tabularx}
-\par\vspace{9.2pt}%FP8b%
+\par\vspace{9pt}%FP8b%
 \end{table*}}
 
 \newcommand{\TabPv}{%
@@ -203,13 +204,14 @@ Governance of the circuit & Not applicable & Not defined & Hash in a public log\
 \includegraphics[width=\textwidth]{../figs/fig7_process.pdf}
 \caption{Who did what, in order: the author (upper lane), the first AI assistant (lower lane) and, at step~10, the second, independent agent.}
 \label{fig:process}
+\par\vspace{0pt}%FP10%
 \end{figure*}}
 
 \newcommand{\TabAilog}{%
 \begin{table*}[!t]
-\caption{The first assistant's positions that did not survive checking. Rows 12 to 18 were found by the independent audit.}
+\caption{The first assistant's positions that did not survive checking. Rows 12 to 23 were found by the independent audit, in two passes.}
 \label{tab:ailog}
-\tablefont
+\tablefont\fontsize{8.5}{9.3}\selectfont\renewcommand{\rowrule}{\arrayrulecolor{rowline}\specialrule{0.22pt}{1.0pt}{1.0pt}}%T7%
 \begin{tabularx}{\textwidth}{@{}L{0.35cm}L{5.25cm}Y L{3.95cm}@{}}
 \toprulec
  & \thd{First position of the assistant} & \thd{What checking showed} & \thd{Effect on the report}\\
@@ -231,7 +233,13 @@ Governance of the circuit & Not applicable & Not defined & Hash in a public log\
 \key{15} & The verifier checks $N$, then records it & Two simultaneous sessions can both pass the check & One atomic step (P7)\\ \rowrule
 \key{16} & The wallet accepts any logged issuer set & A verifier could name a set of one issuer & Set fixed by registration (P3)\\ \rowrule
 \key{17} & Hash tabulation is meet-in-the-middle & It is a dictionary attack; the other needs two ciphers & Both named (Table~\ref{tab:threats})\\ \rowrule
-\key{18} & The proximity check stops a remote helper & Not one who relays the radio link itself & Claim narrowed (Section~\ref{sec:threats})\\
+\key{18} & The proximity check stops a remote helper & Not one who relays the radio link itself & Claim narrowed (Section~\ref{sec:threats})\\ \rowrule
+\key{19} & The phone must listen for the laptop & The phone advertises and the laptop listens~\cite{pxp} & Figure~\ref{fig:relay} corrected\\ \rowrule
+\key{20} & The issuer signs the hash of the MSO & It signs a COSE structure with the MSO as payload~\cite{iso18013} & Defined in Section~\ref{sec:objects}\\ \rowrule
+\key{21} & A stolen key is gone within a day & Only from the moment its withdrawal is logged & Start stated (Section~\ref{sec:lifecycle})\\ \rowrule
+\key{22} & The proof always hides the issuer & A set of one issuer hides nothing & Condition stated (Section~\ref{sec:relation})\\ \rowrule
+\key{23} & Probing leaks at most 2.8 bits & Linked checks over several days reveal a birthday & Limit set per date (Table~\ref{tab:threats})\\
 \botrulec
 \end{tabularx}
+\par\vspace{7pt}%FP11%
 \end{table*}}

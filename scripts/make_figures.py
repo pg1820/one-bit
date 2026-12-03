@@ -11,7 +11,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 figs = root / "figs"
-n_draft, n_late, n_audit = "8", "3", "7"   # corrected first positions: while drafting, after the checks, after the audit
+n_draft, n_late, n_audit = "8", "3", "12"  # corrected first positions: while drafting, after the checks, after the audit (two passes: 7 + 5)
 
 bad = False
 for script in sorted(figs.glob("fig[0-9]_*.py")):

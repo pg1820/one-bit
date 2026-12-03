@@ -8,7 +8,7 @@
 \runin{Accountability, availability, agility (R7 to R10).} The wallet answers only a signed request whose origin, threshold and limit match a logged registration, so over-asking fails before any proof exists. Verification needs only cached public data: an issuer outage stops nothing, a registry outage stops verifiers after a day. Keys, circuits and policy are versioned log entries, so rotation, withdrawal and post-quantum migration are operational changes.
 
 \subsection{What was checked, and what was not}
-\FigProcess\TabAilog
+\FigProcess
 \runin{Against the deployed statement.} C1, C3 and C5 are the statement that Google Wallet and the EU blueprint already use; it and its proof system have had a security review, a circuit review and an independent analysis~\cite{lfreviews,cascudo}. \sys{} isolates its additions in C2, C4 and C6, so this evidence carries over and new review has a small target.
 
 \runin{The date rule, exhaustively.} A short script, kept with the project files, compared the ten-byte rule $\ms{DOB}\le\ms{thr}(d,a)$ with calendar age for every birth date from 1900 to 2100, every verification date from 2000 to 2100 and all six thresholds: 16{,}249{,}454{,}760 cases, including the 126 verification dates on 28 or 29~February, with no mismatch.
@@ -18,6 +18,7 @@
 \runin{Cost, measured where possible.} The deployed statement is published at 1.17~s to prove on a Pixel~6~Pro, 0.52~s to verify on one x86 core~\cite{frigo} and a proof of about 0.36~MB~\cite{lfv2}. Compiled in this project's workspace (a 2.1~GHz Xeon, one thread, median of 15 runs; logs in the project files), the same code at commit \code{1424f50}~\cite{lfv2} proves in 0.76~s and verifies in 0.40~s with a 0.36~MB proof. The published two-attribute circuit, which opens two items as \sys{} does, proves in 0.92~s, and one more SHA-256 block costs 10~ms. The issuer-hiding proof of concept~\cite{hiddenissuer} runs here too: 50 issuer keys add 328 wires to 223{,}876 and change neither the proof size nor, within noise, the proving time. The extended circuit was not built; its cost is estimated from these parts. The two-attribute circuit plus three hash blocks is 1.25 times the deployed statement, about 1.5~s on that phone. The second-generation prover takes 42\% less~\cite{lfv2}. A verifier core does two to seven checks a second; a million a day fill 32~MB.
 
 \subsection{Comparison with the deployed baselines}
+\TabAilog
 Table~\ref{tab:compare} sets \sys{} against the two presentation modes of the EU blueprint as specified in 2026~\cite{euav,ts13}.
 
 \subsection{Residual risks and limits\label{sec:residual}}

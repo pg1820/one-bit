@@ -77,8 +77,8 @@ panel(1, "Remote helper",
        ("wallet", "phone", "Adult's phone", "in another place"),
        ("verifier", "server", "Shop verifier", "never reached")],
       [("cut", RED, "too far"), ("none", SOFT, "no proof")],
-      ["The QR code is forwarded by chat, but the phone must",
-       "first hear the laptop over Bluetooth, and it cannot."],
+      ["The QR code is forwarded by chat, but the laptop must",
+       "first hear the phone over Bluetooth, and it cannot."],
       "Cut by the proximity check (P2)", True)
 
 panel(2, "Adult in the room",

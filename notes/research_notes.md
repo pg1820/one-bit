@@ -70,9 +70,17 @@ Every figure used in the report is listed here with the source it was checked ag
 ## F. Protocols and standards
 
 - ISO/IEC 18013-5:2021 (mdoc, MSO, IssuerSignedItem, DeviceAuthentication).
+  Clause 9.1.2.4: the issuer's signature (IssuerAuth) is a COSE_Sign1 structure whose payload is
+  MobileSecurityObjectBytes. Clause 9.1.3.6: the device signature is a COSE_Sign1 with a null payload and
+  DeviceAuthenticationBytes as detached content. ECDSA therefore hashes the COSE Sig_structure, not the bare
+  object. Checked 3 Dec 2026 against the copy at
+  https://law.resource.org/pub/us/cfr/ibr/inc/iec/iec.18013-5.2021.pdf
 - OpenID for Verifiable Presentations 1.0, Final, July 2025.
 - W3C Digital Credentials, Working Draft (latest 5 Nov 2026); enabled by default from Chrome 141 (3 Oct 2025) and Safari 26; cross-device flow verifies proximity over BLE.
 - FIDO Proximity Exchange Protocol (PXP, formerly CTAP hybrid transport), Working Draft 17 July 2026: BLE advertisements prove proximity; extended to the Digital Credentials API.
+  Section 5.4.1: the phone (the device that hosts the credential manager) transmits the BLE advertisement and
+  the client platform (the laptop that shows the QR code) scans for it. Checked 3 Dec 2026 at
+  https://fidoalliance.org/specs/hybrid/proximity-exchange-protocol-v1.0-wd-20260717.html
 - RFC 10024 (August 2026): X25519MLKEM768 and two other hybrid groups for TLS 1.3; client share 1216 bytes for X25519MLKEM768.
 - RFC 9180 (HPKE), RFC 9162 (Certificate Transparency v2), FIPS 203/204 (Aug 2024), FIPS 186-5, FIPS 180-4.
 - ETSI TS 119 475 V1.2.1 (2026-03): relying-party registration certificates; Commission Implementing Regulation (EU) 2025/848.

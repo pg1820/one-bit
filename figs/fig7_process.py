@@ -5,8 +5,8 @@ The counts are passed in by scripts/make_figures.py so that the figure and the t
 import sys
 from figkit import *
 
-N_DRAFT, N_LATE, N_AUDIT = (sys.argv[1:4] + ["8", "3", "7"][len(sys.argv[1:4]):])
-WORDS = {"6": "six", "7": "seven", "8": "eight"}
+N_DRAFT, N_LATE, N_AUDIT = (sys.argv[1:4] + ["8", "3", "12"][len(sys.argv[1:4]):])
+WORDS = {"6": "six", "7": "seven", "8": "eight", "12": "twelve"}
 AUDIT_W = WORDS.get(N_AUDIT, N_AUDIT)
 
 W, H = 486, 107
@@ -58,7 +58,7 @@ steps = [
     ("B", ["Redraws all seven", "with an automatic", "overlap check;", "typesets"], None, False),
     ("A", ["Asks whether the", "two stated limits", "can be overcome"], HUMAN, False),
     ("B", ["Builds a verifier", "and the prover:", "18 models,", f"{N_LATE} corrections"], None, False),
-    ("A", ["Has a second AI", "agent audit the", "finished report"], HUMAN, False),
+    ("A", ["Has a second AI", "agent audit the", "report, twice"], HUMAN, False),
     ("B", [f"Tests the {AUDIT_W}", "audit points in", "the text; corrects", f"all {AUDIT_W}"], None, False),
     ("A", ["Has the pages", "reset for print;", "submits and", "answers for it"], HUMAN, False),
 ]

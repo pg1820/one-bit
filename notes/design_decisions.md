@@ -42,8 +42,9 @@ Each entry names what was rejected, so that any of them can be overruled.
 ## Corrections after the independent audit (2 and 3 December 2026)
 
 The finished report and the project files were audited by a second AI agent that took no part in the drafting.
-It raised seven points. Each was tested against the text, all seven held, and all seven are corrected. They are
-rows 12 to 18 of Table 7 in the report.
+Its first pass raised seven points. Each was tested against the text, all seven held, and all seven are
+corrected. They are rows 12 to 18 of Table 7 in the report. A second pass, on the corrected report, raised five
+more; they are listed in the last section of this file and are rows 19 to 23.
 
 | Before | After | In the report |
 |---|---|---|
@@ -53,7 +54,7 @@ rows 12 to 18 of Table 7 in the report.
 | P7 checked the nullifier, then recorded it | One atomic step on the single store shared by all the verifier's servers retires the nonce and inserts the unseen nullifier | Sections 4.4 (P7), 6.1, Table 3 |
 | A verifier could name any logged issuer set | One issuer set per trust framework; a registration names the set its verifier may request and the wallet refuses any other | Sections 4.2, 4.4 (P3) |
 | Tabulating birth-date hashes was listed as meet-in-the-middle | The row names both attacks: meet-in-the-middle on stacked ciphers, and the dictionary attack on a short secret | Table 3 |
-| "The proximity check stops a remote helper" | It stops a helper who is only sent the QR code; a relayed radio link is listed as residual risk. Figure 3 already showed the forwarded-QR case and is unchanged | Section 3, Table 3 |
+| "The proximity check stops a remote helper" | It stops a helper who is only sent the QR code; a relayed radio link is listed as residual risk. Figure 3 already showed the forwarded-QR case (its direction of listening was corrected in the second pass) | Section 3, Table 3 |
 
 ## Page design and print (3 December 2026)
 
@@ -70,3 +71,19 @@ The content of the report is unchanged, with these exceptions: one sentence in S
 Figure 7 record this rejection; constraint C5, the captions of Tables 3 and 5 and two sentences (Sections 4.6
 and 5.1) are reworded so that no line breaks badly; the title page gains the key numbers and the page ranges.
 A word-by-word comparison of the two sets of sources shows no other difference.
+
+## Second audit pass (3 December 2026)
+
+The second agent read the corrected report and raised five further points. The two technical ones were checked
+against the sources (see `research_notes.md`, section F); all five held and are corrected.
+
+| Before | After | In the report |
+|---|---|---|
+| Figure 3, middle panel: "the phone must first hear the laptop over Bluetooth" | "the laptop must first hear the phone": in the FIDO Proximity Exchange Protocol the phone sends the Bluetooth advertisement and the laptop scans for it | Figure 3 |
+| "The issuer signs H(MSO)" read as a signature over the bare object | The issuer's signature is a COSE signature with the encoded MSO as payload; H(MSO), and H(DA(tau)) in C5, are defined as shorthand for the hash of the COSE `Sig_structure` | Section 4.1 |
+| "a compromised key is gone everywhere within a day" | "within a day of its withdrawal being logged": the 24 hours run from the log entry | Section 4.6 |
+| "which makes the credential issuer-hiding"; the abstract said the verifier does not learn "the issuer" | The issuer is hidden among the members of the registered set, and a set of one hides nothing; the abstract and Section 1.2 say "which issuer signed" | Section 4.5, abstract, Section 1.2 |
+| Predicate probing: "at most 2.8 bits, if sessions are linked otherwise" | At most 2.8 bits per date; linked checks over several days reveal a birthday, as Section 6.4 already said | Table 3 |
+
+Section 7 follows: Table 7 has 23 rows, Figure 7 shows the audit as two passes, and the text counts twelve
+audit points. Figure 7 now sits at the top of the page on which Section 7 begins.

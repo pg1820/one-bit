@@ -1,7 +1,7 @@
 \section{End-to-End System Architecture and Protocol Workflow\label{sec:protocol}}
 
-\subsection{Objects and notation}
-$\Hash$ is SHA-256 and $\concat$ is concatenation of length-prefixed fields. The credential is an mdoc~\cite{iso18013}: a set of \emph{items}, each an identifier, a value and a random salt of at least 16 bytes, with a Mobile Security Object $\ms{MSO}$ that lists the digest $\Hash(\ms{item})$ of every item, the device public key $\pk_D$ and a validity window $[t_{\ms{from}},t_{\ms{until}}]$. The issuer signs it: $\sigma_I=\ms{Sign}(\sk_I,\Hash(\ms{MSO}))$. \sys{} uses two items. One is \code{birth\_date}, an ISO~8601 date that every mobile driving licence already carries. The other is \code{holder\_commitment}, the value $c_s=\Hash(\text{``OB-com''}\concat s)$ for a 256-bit seed $s$ known only to the wallet. Copying that one value into the credential is the only change on the issuer's side.
+\subsection{Objects and notation\label{sec:objects}}
+$\Hash$ is SHA-256 and $\concat$ is concatenation of length-prefixed fields. The credential is an mdoc~\cite{iso18013}: a set of \emph{items}, each an identifier, a value and a random salt of at least 16 bytes, with a Mobile Security Object $\ms{MSO}$ that lists the digest $\Hash(\ms{item})$ of every item, the device public key $\pk_D$ and a validity window $[t_{\ms{from}},t_{\ms{until}}]$. The issuer signs it: $\sigma_I=\ms{Sign}(\sk_I,\Hash(\ms{MSO}))$. It is a COSE signature~\cite{iso18013}: $\Hash(\ms{MSO})$, like $\Hash(\ms{DA}(\tau))$ in C5, abbreviates the hash of the COSE \code{Sig\_structure} with that payload. \sys{} uses two items. One is \code{birth\_date}, an ISO~8601 date that every mobile driving licence already carries. The other is \code{holder\_commitment}, the value $c_s=\Hash(\text{``OB-com''}\concat s)$ for a 256-bit seed $s$ known only to the wallet. Copying that one value into the credential is the only change on the issuer's side.
 
 \subsection{Phase 0: registry, no trusted setup\label{sec:registry}}
 \FigSeq
@@ -14,13 +14,13 @@ Nothing in \sys{} depends on secret setup randomness. The registry is an append-
 \item[I3] \textbf{Signing.} The issuer verifies the evidence, the attestation chain and the proof of possession, builds the items with fresh salts, sets a 30-day validity window with coarse timestamps, and signs the $\ms{MSO}$ inside its HSM.
 \item[I4] \textbf{Storage.} The wallet verifies $\sigma_I$ and every digest, then stores the mdoc and $s$ under AES-256-GCM with a key wrapped by the secure element.
 \end{description}
-\colpad{3pt}%CP4R%
+\colpad{0pt}%CP4R%
 \noindent Renewal repeats I2 to I4 on a fixed three-week schedule with the same $\pk_D$ and $c_s$, used or not, so the issuer learns nothing from the timing (R8).
 
 \subsection{Phase 2: presentation, at every age check\label{sec:present}}
 \pagefit{0pt}%PF5%
 Fig.~\ref{fig:seq} shows the seven steps as messages between the four components.
-\colpad{4pt}%CP5L%
+\colpad{5pt}%CP5L%
 \begin{description}[leftmargin=1.48em,labelwidth=1.18em,labelsep=0.3em,itemsep=0pt plus 0.7pt,topsep=1pt plus 1pt,font=\sffamily\bfseries\color{keyorange}]
 \item[P1] \textbf{Request.} The verifier draws a nonce \mbox{$n_V\leftarrow\{0,1\}^{128}$} and an HPKE key pair $(esk_V,epk_V)$, and signs the request $\rho=(\ms{rp},\allowbreak a,\allowbreak d,\allowbreak L,\allowbreak \ms{IS}\text{ id and version},\allowbreak \text{suite},\allowbreak h_C,\allowbreak n_V,\allowbreak epk_V,\allowbreak \ms{cert}_V)$, where $a$ is the age threshold and $d$ is \mbox{today's} date.
 \item[P2] \textbf{Mediation.} The page passes $\rho$ to the Digital Credentials API~\cite{dcapi,oid4vp}. The platform, not the page, attaches the calling origin $o$. On one device the wallet is invoked directly. From a desktop the browser shows a QR code, and the phone must prove proximity over Bluetooth Low Energy before the channel opens~\cite{pxp}.\pagefit{0pt}%PF5R%
@@ -47,12 +47,12 @@ The proof $\pi$ shows that the wallet knows a witness $w=(\ms{MSO},\sigma_I,\pk_
 \item[C6] \textbf{Bounded reuse.} $\Hash(\ms{item}_{c})$ is the digest listed for \code{holder\_commitment}; its value equals $\Hash(\text{``OB-com''}\concat s)$; $N=\Hash(\text{``OB-nul''}\concat s\concat\ms{rp}\concat d\concat i)$; and $0\le i<L$.
 \end{description}
 
-C1, C3 and C5 are the checks of the deployed mdoc circuit~\cite{frigo}. C2 widens its single issuer key to a set, which makes the credential issuer-hiding~\cite{bobolz}. C4 replaces an equality test on an issuer-computed Boolean with a comparison on the hidden date. C6 is new to this setting: it is periodic $n$-times anonymous authentication~\cite{clonewars} in the hash-based form that zk-creds uses for rate limiting~\cite{zkcreds}.
+C1, C3 and C5 are the checks of the deployed mdoc circuit~\cite{frigo}. C2 widens its single issuer key to a set, which hides the issuer among the members of that set~\cite{bobolz}; a set of one hides nothing. C4 replaces an equality test on an issuer-computed Boolean with a comparison on the hidden date. C6 is new to this setting: it is periodic $n$-times anonymous authentication~\cite{clonewars} in the hash-based form that zk-creds uses for rate limiting~\cite{zkcreds}.
 
 \subsection{Phase 3: lifecycle\label{sec:lifecycle}}
 \runin{Expiry and revocation.} A credential lives 30 days, which bounds any error or theft, and a stolen phone cannot present without the user check. For immediate revocation, an optional seventh constraint proves that the credential's identifier lies strictly between two adjacent entries of the issuer's signed, sorted revocation list~\cite{ts13}.
 
-\runin{Key rotation and compromise.} A new issuer-set version is logged. After a routine rotation verifiers accept the previous version for 24 more hours; after a compromise they drop it at once. Since no verifier runs on a tree head older than 24 hours, a compromised key is gone everywhere within a day; no wallet is touched.
+\runin{Key rotation and compromise.} A new issuer-set version is logged. After a routine rotation verifiers accept the previous version for 24 more hours; after a compromise they drop it at once. Since no verifier runs on a tree head older than 24 hours, a compromised key is gone everywhere within a day of its withdrawal being logged; no wallet is touched.
 
 \runin{Suite withdrawal.} A circuit found unsound is marked withdrawn in the log. Wallets and verifiers then refuse it and a patched suite with a new $h_C$ takes over, the response to findings like those of 2025~\cite{lfreviews}.
 
