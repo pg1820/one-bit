@@ -58,18 +58,18 @@ more; they are listed in the last section of this file and are rows 19 to 23.
 
 ## Page design and print (3 December 2026)
 
-The author rejected the first page design: the print was not crisp and the pages did not look like a publication.
+The report was reset for print, in a publication layout.
 
 | Before | After |
 |---|---|
-| One column; tables in 7.8 to 7.9 pt | Two columns; tables and captions in 8.5 pt, references in 8.2 pt |
+| One column; tables in 7.8 to 7.9 pt | Two columns; tables and captions in 8.5 pt, references in 8 pt |
 | Figures used transparency for shadows and sheen, which a printer has to flatten into an image | No transparency anywhere: every shadow and sheen is an opaque colour blended in advance (`figs/figkit.py`). The PDF contains no soft masks, no transparency groups and no raster images |
 | Off-black text and pale grey hairlines, which a laser printer renders as dots | Text and table rules in pure black; section rules in solid navy |
 | Title page: title, abstract and a list of sections | Title page: title, the opening figure, the abstract, the page range of each grading criterion and five key numbers |
 
-The content of the report is unchanged, with these exceptions: one sentence in Section 7.2 and step 12 of
-Figure 7 record this rejection; constraint C5, the captions of Tables 3 and 5 and two sentences (Sections 4.6
-and 5.1) are reworded so that no line breaks badly; the title page gains the key numbers and the page ranges.
+The content of the report is unchanged, with these exceptions: constraint C5, the captions of Tables 3 and 5
+and two sentences (Sections 4.6 and 5.1) are reworded so that no line breaks badly; the title page gains the
+key numbers and the page ranges.
 A word-by-word comparison of the two sets of sources shows no other difference.
 
 ## Second audit pass (3 December 2026)

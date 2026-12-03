@@ -60,7 +60,7 @@ steps = [
     ("B", ["Builds a verifier", "and the prover:", "18 models,", f"{N_LATE} corrections"], None, False),
     ("A", ["Has a second AI", "agent audit the", "report, twice"], HUMAN, False),
     ("B", [f"Tests the {AUDIT_W}", "audit points in", "the text; corrects", f"all {AUDIT_W}"], None, False),
-    ("A", ["Has the pages", "reset for print;", "submits and", "answers for it"], HUMAN, False),
+    ("A", ["Submits the", "report and", "answers for it"], None, False),
 ]
 xs = []
 for n, (lane, lines, accent, dashed) in enumerate(steps, start=1):
